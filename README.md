@@ -10,7 +10,7 @@ It is a Windows rewrite of [MacParakeet](https://github.com/moona3k/macparakeet)
 
 - **Dictation in any app.** Hold Right Ctrl, speak, let go, and the text is pasted where your cursor is. Double-tap for hands-free. Esc cancels.
 - **Files and links.** Drop in audio, video or a folder, or paste a YouTube, Apple Podcasts or other video link.
-- **Meetings.** Records your microphone and the PC's sound as two tracks, shows a rough live transcript, then makes a full one. Recordings survive a crash.
+- **Meetings.** Records your microphone and the PC's sound as two tracks, shows live text as people talk, then makes a full one. Recordings survive a crash.
 - **Library.** Search, play back, rename speakers, find and replace, take notes, and export to text, Markdown, Word, PDF, SRT, VTT or JSON.
 - **Vocabulary.** Fix names, expand spoken snippets, and press Enter by voice.
 - **AI, if you want it.** Summaries, questions about a transcript, and Transforms that rewrite selected text in any app. Works with Claude, OpenAI, Gemini, OpenRouter, Ollama, LM Studio and others.
@@ -36,7 +36,7 @@ Always ask people before you record them. In many places the law requires it.
 - About 1 GB of free memory and 1 GB of disk space. No graphics card is needed.
 - The [.NET Desktop Runtime](https://dotnet.microsoft.com/download), version 9 or later. Use a version Microsoft still supports.
 
-On an Intel i7-12700H, Parakeet v3 transcribes about 18 times faster than real time on the processor alone.
+On an Intel i7-12700H, Parakeet v3 transcribes about 14 times faster than real time on the processor alone.
 
 ## Install from source
 

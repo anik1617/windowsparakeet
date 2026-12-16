@@ -27,8 +27,11 @@ public sealed class ParakeetEngine : ISpeechEngine
         _recognizer = new OfflineRecognizer(config);
     }
 
-    /// <summary>More threads than physical performance cores tends to slow inference down.</summary>
-    public static int DefaultThreads => Math.Clamp(Environment.ProcessorCount / 3, 2, 8);
+    /// <summary>
+    /// Few threads on purpose. Measured on a 20-thread i7, six were only 15% faster than three but used twice the
+    /// processor time, because idle ones spin while they wait. Meetings run alongside video calls, so that matters.
+    /// </summary>
+    public static int DefaultThreads => Math.Clamp(Environment.ProcessorCount / 6, 2, 4);
 
     public SpeechResult Transcribe(ReadOnlySpan<float> samples)
     {
@@ -38,7 +41,9 @@ public sealed class ParakeetEngine : ISpeechEngine
         _recognizer.Decode(stream);
         var result = stream.Result;
         var words = WordBuilder.Build(result.Tokens ?? [], result.Timestamps ?? [], result.Durations);
-        return new SpeechResult(result.Text.Trim(), words, samples.Length / (double)SampleRate);
+        // The model's own text leaves out some spaces, as in "about$10,000". The words have them right.
+        var text = words.Count > 0 ? string.Join(' ', words.Select(w => w.Text)) : result.Text.Trim();
+        return new SpeechResult(text, words, samples.Length / (double)SampleRate);
     }
 
     public void Dispose() => _recognizer.Dispose();

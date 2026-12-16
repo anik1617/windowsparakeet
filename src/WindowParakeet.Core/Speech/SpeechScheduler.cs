@@ -2,16 +2,15 @@ using WindowParakeet.Core.Audio;
 
 namespace WindowParakeet.Core.Speech;
 
-public enum SpeechLane { Dictation, Background }
+public enum SpeechLane { Dictation, Live, Background }
 
 /// <summary>
-/// The only route to the speech engine. Dictation has its own lane, so a long file or
-/// meeting in the background never makes the user wait for their own words.
+/// The only route to the speech engine. Dictation and live meeting text each have their own lane, so a long
+/// file in the background never makes the user wait.
 /// </summary>
 public sealed class SpeechScheduler(Func<ISpeechEngine> engineFactory) : IDisposable
 {
-    private readonly SemaphoreSlim _dictation = new(1, 1);
-    private readonly SemaphoreSlim _background = new(1, 1);
+    private readonly SemaphoreSlim[] _lanes = Enum.GetValues<SpeechLane>().Select(_ => new SemaphoreSlim(1, 1)).ToArray();
     private readonly SemaphoreSlim _loading = new(1, 1);
     private ISpeechEngine? _engine;
 
@@ -22,7 +21,7 @@ public sealed class SpeechScheduler(Func<ISpeechEngine> engineFactory) : IDispos
     public async Task<SpeechResult> TranscribeAsync(
         float[] samples, SpeechLane lane, IProgress<double>? progress = null, CancellationToken ct = default)
     {
-        var gate = lane == SpeechLane.Dictation ? _dictation : _background;
+        var gate = _lanes[(int)lane];
         await gate.WaitAsync(ct);
         try
         {
@@ -60,10 +59,9 @@ public sealed class SpeechScheduler(Func<ISpeechEngine> engineFactory) : IDispos
     /// <summary>Drops the loaded model once nothing is using it, so the next request loads the one now chosen.</summary>
     public async Task ReloadAsync()
     {
-        await _dictation.WaitAsync();
-        await _background.WaitAsync();
+        foreach (var lane in _lanes) await lane.WaitAsync();
         try { _engine?.Dispose(); _engine = null; }
-        finally { _background.Release(); _dictation.Release(); }
+        finally { foreach (var lane in _lanes) lane.Release(); }
     }
 
     public void Dispose() => _engine?.Dispose();

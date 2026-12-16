@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Threading;
 using WindowParakeet.App.Pages;
@@ -17,6 +18,7 @@ public partial class MeetingWindow : Window
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private readonly LiveTranscript _live;
     private readonly CancellationTokenSource _closed = new();
+    private readonly Dictionary<int, TextBlock> _shown = [];
     private bool _finished, _asking;
 
     public MeetingWindow(AppServices services)
@@ -37,11 +39,11 @@ public partial class MeetingWindow : Window
         Left = SystemParameters.WorkArea.Right - Width - 24;
         Top = SystemParameters.WorkArea.Top + 24;
         services.Meetings.Level += OnLevel;
-        _live.LineAdded += OnLine;
+        _live.LineChanged += OnLine;
         _timer.Tick += (_, _) => ShowClock();
         _timer.Start();
         ShowClock();
-        Closed += (_, _) => { _timer.Stop(); services.Meetings.Level -= OnLevel; _live.LineAdded -= OnLine; _closed.Cancel(); };
+        Closed += (_, _) => { _timer.Stop(); services.Meetings.Level -= OnLevel; _live.LineChanged -= OnLine; _closed.Cancel(); };
     }
 
     private void ShowClock()
@@ -59,15 +61,17 @@ public partial class MeetingWindow : Window
     {
         LiveHint.Visibility = Visibility.Collapsed;
         var follow = LiveScroll.VerticalOffset >= LiveScroll.ScrollableHeight - 30;
-        Live.Children.Add(new TextBlock
+        if (!_shown.TryGetValue(line.Id, out var block))
         {
-            TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 8, 8),
-            Inlines =
-            {
-                new System.Windows.Documents.Run($"{line.Speaker}  ") { FontWeight = FontWeights.SemiBold },
-                new System.Windows.Documents.Run(line.Text),
-            },
-        });
+            block = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 8, 8) };
+            block.Inlines.Add(new Run($"{line.Speaker}  ") { FontWeight = FontWeights.SemiBold });
+            block.Inlines.Add(new Run());
+            _shown[line.Id] = block;
+            Live.Children.Add(block);
+        }
+        ((Run)block.Inlines.LastInline).Text = line.Text;
+        block.Opacity = line.IsFinal ? 1 : 0.65; // still being heard, so it may change
+        if (line.Text.Length == 0) { Live.Children.Remove(block); _shown.Remove(line.Id); }
         if (follow) LiveScroll.ScrollToEnd();
     });
 

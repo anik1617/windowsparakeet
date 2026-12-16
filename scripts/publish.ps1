@@ -4,6 +4,8 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $out = Join-Path $root 'dist\WindowParakeet'
 
+$running = Get-Process WindowParakeet -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$out\*" }
+if ($running) { throw 'Quit WindowParakeet from its tray icon first, then run this again.' }
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 foreach ($project in 'App', 'Cli') {
     dotnet publish (Join-Path $root "src\WindowParakeet.$project") -c Release -r win-x64 --self-contained false -o $out --nologo -v quiet

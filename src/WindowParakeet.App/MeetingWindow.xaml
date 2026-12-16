@@ -34,7 +34,7 @@
                 <ScrollViewer x:Name="LiveScroll" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="Live">
                         <TextBlock x:Name="LiveHint" Style="{StaticResource Muted}"
-                                   Text="A rough version appears here about every ten seconds. The final transcript is made from the whole recording."/>
+                                   Text="Speech appears here as people talk. Faded text may still change. The final transcript is made from the whole recording."/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
