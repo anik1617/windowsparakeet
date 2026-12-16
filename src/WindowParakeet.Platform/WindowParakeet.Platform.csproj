@@ -5,7 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="NAudio" Version="3.3.0" />
-    <PackageReference Include="PDFsharp-MigraDoc-WPF" Version="6.5.1" />
+    <!-- Stay on 6.2: it is MIT. From 6.5 the library is AGPL and needs a licence key. -->
+    <PackageReference Include="PDFsharp-MigraDoc-WPF" Version="6.2.4" />
     <ProjectReference Include="..\WindowParakeet.Core\WindowParakeet.Core.csproj" />
     <InternalsVisibleTo Include="WindowParakeet.Tests" />
   </ItemGroup>

@@ -57,10 +57,11 @@
             </DockPanel>
         </Border>
 
+        <Rectangle x:Name="Video" DockPanel.Dock="Right" Width="380" Height="214" Margin="14,44,0,0" VerticalAlignment="Top" Visibility="Collapsed"/>
+
         <TabControl x:Name="Tabs">
             <TabItem Header="Transcript">
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <ListBox x:Name="Paragraphs" Style="{StaticResource PlainList}" Margin="0,12,0,0" AutomationProperties.Name="Transcript">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
@@ -85,9 +86,6 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <Border x:Name="VideoHost" Grid.Column="1" Width="380" Margin="14,12,0,0" VerticalAlignment="Top" CornerRadius="8" Visibility="Collapsed">
-                        <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Manual" ScrubbingEnabled="True" MediaOpened="OnOpened" MediaEnded="OnEnded" MediaFailed="OnPlayerFailed"/>
-                    </Border>
                 </Grid>
             </TabItem>
             <TabItem Header="Summaries">

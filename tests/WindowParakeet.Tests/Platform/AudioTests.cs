@@ -75,6 +75,15 @@ public sealed class AudioTests : IDisposable
     }
 
     [Fact]
+    public void ExportsPdfWithUnusualText()
+    {
+        var path = Path.Combine(_dir, "t.pdf");
+        var transcript = new Transcript { Title = "Zoë & 你好", Text = "x", Notes = "line one\nline two", Words = [new Word("Grüße", 0, 1) { Speaker = "Me" }] };
+        PdfExporter.Save(transcript, [new PromptResult(Guid.NewGuid(), transcript.Id, "Summary", "- point", DateTimeOffset.Now)], path);
+        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(path)[..4]));
+    }
+
+    [Fact]
     public void SecretsAreEncryptedOnDisk()
     {
         var path = Path.Combine(_dir, "secrets.json");

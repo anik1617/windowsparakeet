@@ -44,6 +44,8 @@ public partial class TranscriptPage : UserControl
     private readonly Action _back;
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private readonly CancellationTokenSource _closed = new();
+    // Do not set ScrubbingEnabled: with it, a file that is not played at once never finishes opening.
+    private readonly MediaPlayer _player = new();
     private Transcript _transcript;
     private List<Paragraph> _paragraphs = [];
     private bool _playing, _moving;
@@ -57,10 +59,13 @@ public partial class TranscriptPage : UserControl
         Prompts.SelectedIndex = 0;
         Notes.Text = _transcript.Notes;
         ShowTranscript();
+        _player.MediaOpened += OnOpened;
+        _player.MediaEnded += OnEnded;
+        _player.MediaFailed += OnPlayerFailed;
         OpenPlayer();
         _clock.Tick += (_, _) => FollowPlayer();
         this.RefreshOnChange(services, Refresh);
-        Unloaded += (_, _) => { SaveNotes(); _clock.Stop(); Player.Close(); _closed.Cancel(); };
+        Unloaded += (_, _) => { SaveNotes(); _clock.Stop(); _player.Close(); _closed.Cancel(); };
     }
 
     private void Refresh()
@@ -106,58 +111,60 @@ public partial class TranscriptPage : UserControl
         var path = _transcript.PlayablePath;
         PlayerCard.Visibility = File.Exists(path) ? Visibility.Visible : Visibility.Collapsed;
         if (!File.Exists(path)) return;
-        Player.Source = new Uri(path);
-        // Opens the file so its length is known, without starting to play.
-        Player.Play();
-        Player.Pause();
+        _player.Open(new Uri(path));
     }
 
-    private void OnOpened(object sender, RoutedEventArgs e)
+    private void OnOpened(object? sender, EventArgs e)
     {
-        if (Player.NaturalDuration.HasTimeSpan) Seek.Maximum = Player.NaturalDuration.TimeSpan.TotalSeconds;
-        VideoHost.Visibility = Player.HasVideo ? Visibility.Visible : Visibility.Collapsed;
+        if (_player.NaturalDuration.HasTimeSpan) Seek.Maximum = _player.NaturalDuration.TimeSpan.TotalSeconds;
+        if (_player.HasVideo)
+        {
+            Video.Height = Video.Width * _player.NaturalVideoHeight / _player.NaturalVideoWidth;
+            Video.Fill = new DrawingBrush(new VideoDrawing { Player = _player, Rect = new Rect(0, 0, Video.Width, Video.Height) });
+            Video.Visibility = Visibility.Visible;
+        }
         ShowTime();
     }
 
-    private void OnPlayerFailed(object? sender, ExceptionRoutedEventArgs e) => PlayerCard.Visibility = Visibility.Collapsed;
-    private void OnEnded(object sender, RoutedEventArgs e) { SetPlaying(false); Player.Position = TimeSpan.Zero; FollowPlayer(); }
+    private void OnPlayerFailed(object? sender, ExceptionEventArgs e) => PlayerCard.Visibility = Visibility.Collapsed;
+    private void OnEnded(object? sender, EventArgs e) { SetPlaying(false); _player.Position = TimeSpan.Zero; FollowPlayer(); }
     private void OnPlay(object sender, RoutedEventArgs e) => SetPlaying(!_playing);
 
     private void SetPlaying(bool playing)
     {
         _playing = playing;
         Play.Content = playing ? "" : "";
-        if (playing) { Player.Play(); Player.SpeedRatio = SelectedSpeed; _clock.Start(); }
-        else { Player.Pause(); _clock.Stop(); }
+        if (playing) { _player.Play(); _player.SpeedRatio = SelectedSpeed; _clock.Start(); }
+        else { _player.Pause(); _clock.Stop(); }
     }
 
     private double SelectedSpeed => double.Parse((string)((ComboBoxItem)Speed.SelectedItem).Tag, CultureInfo.InvariantCulture);
-    private void OnSpeed(object sender, SelectionChangedEventArgs e) { if (IsInitialized) Player.SpeedRatio = SelectedSpeed; }
+    private void OnSpeed(object sender, SelectionChangedEventArgs e) { if (IsInitialized) _player.SpeedRatio = SelectedSpeed; }
 
     private void FollowPlayer()
     {
         _moving = true;
-        Seek.Value = Player.Position.TotalSeconds;
+        Seek.Value = _player.Position.TotalSeconds;
         _moving = false;
         ShowTime();
-        var now = Player.Position.TotalSeconds;
+        var now = _player.Position.TotalSeconds;
         var current = _paragraphs.LastOrDefault(p => p.Start <= now + 0.1);
         foreach (var p in _paragraphs) p.IsPlaying = _playing && p == current;
     }
 
-    private void ShowTime() => Time.Text = $"{Exporter.Clock(Player.Position.TotalSeconds)} / {Exporter.Clock(Seek.Maximum)}";
+    private void ShowTime() => Time.Text = $"{Exporter.Clock(_player.Position.TotalSeconds)} / {Exporter.Clock(Seek.Maximum)}";
 
     private void OnSeek(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_moving || !IsInitialized) return;
-        Player.Position = TimeSpan.FromSeconds(e.NewValue);
+        _player.Position = TimeSpan.FromSeconds(e.NewValue);
         ShowTime();
     }
 
     private void OnJump(object sender, RoutedEventArgs e)
     {
         if (PlayerCard.Visibility != Visibility.Visible) return;
-        Player.Position = TimeSpan.FromSeconds((double)((Button)sender).Tag);
+        _player.Position = TimeSpan.FromSeconds((double)((Button)sender).Tag);
         SetPlaying(true);
     }
 
@@ -259,7 +266,7 @@ public partial class TranscriptPage : UserControl
         var question = $"Delete \"{_transcript.Title}\", with its summaries, chat and notes?" +
             (managed is not null ? "\nThe recording made by WindowParakeet is deleted too." : "\nYour original file is not touched.") + "\nThis cannot be undone.";
         if (!Ui.Confirm(question, "delete")) return;
-        Player.Close();
+        _player.Close();
         Notes.Text = _transcript.Notes;
         _services.Library.DeleteTranscript(_id);
         try

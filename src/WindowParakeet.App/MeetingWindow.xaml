@@ -12,17 +12,16 @@
                 <Button Content="Stop and save" Style="{StaticResource Primary}" Click="OnStop"/>
             </StackPanel>
         </DockPanel>
-        <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
-            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <StackPanel x:Name="MicPanel">
+        <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="0,0,-12,10">
+            <StackPanel x:Name="MicPanel" Margin="0,0,12,0">
                 <TextBlock Style="{StaticResource Muted}" FontSize="12" Text="You" Margin="0,0,0,4"/>
                 <ProgressBar x:Name="MicLevel" Maximum="1" AutomationProperties.Name="Microphone level"/>
             </StackPanel>
-            <StackPanel x:Name="SystemPanel" Grid.Column="2">
+            <StackPanel x:Name="SystemPanel" Margin="0,0,12,0">
                 <TextBlock Style="{StaticResource Muted}" FontSize="12" Text="Others" Margin="0,0,0,4"/>
                 <ProgressBar x:Name="SystemLevel" Maximum="1" AutomationProperties.Name="PC sound level"/>
             </StackPanel>
-        </Grid>
+        </UniformGrid>
         <TextBox x:Name="MeetingTitle" DockPanel.Dock="Top" Margin="0,0,0,10" MaxLength="300" AutomationProperties.Name="Meeting title"/>
         <Button DockPanel.Dock="Bottom" Content="Discard recording" Background="Transparent" BorderBrush="Transparent" HorizontalAlignment="Left"
                 Opacity="0.75" Click="OnDiscard" Margin="0,8,0,0"/>

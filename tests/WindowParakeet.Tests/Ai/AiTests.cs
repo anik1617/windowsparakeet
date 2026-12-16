@@ -85,7 +85,20 @@ public sealed class AiTests : IDisposable
     [InlineData("claude -p --tools Read", "claude -p --tools Read")]
     [InlineData("codex exec", "codex exec --sandbox read-only")]
     [InlineData("my-llm --fast", "my-llm --fast")]
+    [InlineData("\"C:\\Program Files\\Claude Code\\claude.exe\" -p", "\"C:\\Program Files\\Claude Code\\claude.exe\" -p --tools \"\" --strict-mcp-config --no-session-persistence")]
+    [InlineData("npx @openai/codex@latest exec", "npx @openai/codex@latest exec --sandbox read-only")]
+    [InlineData("wsl CLAUDE -p", "wsl CLAUDE -p --tools \"\" --strict-mcp-config --no-session-persistence")]
+    [InlineData("claude -p \"about --tools\"", "claude -p \"about --tools\" --tools \"\" --strict-mcp-config --no-session-persistence")]
+    [InlineData("codex exec --sandbox=read-only", "codex exec --sandbox=read-only")]
+    [InlineData("ollama run claude-like-model", "ollama run claude-like-model")]
     public void KnownAgentsLoseTheirTools(string command, string expected) => Assert.Equal(expected, CommandProvider.WithoutTools(command));
+
+    [Theory]
+    [InlineData("claude -p | more")]
+    [InlineData("cd x & claude -p")]
+    [InlineData("claude -p -- hello")]
+    [InlineData("codex exec %ARGS%")]
+    public void AgentsThatCannotBeRestrictedDoNotRun(string command) => Assert.Throws<AiException>(() => CommandProvider.WithoutTools(command));
 
     [Fact]
     public async Task ServiceSavesSummariesAndOnlyFinishedChats()

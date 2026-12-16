@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using WindowParakeet.Core.Media;
 
 namespace WindowParakeet.Core.Ai;
@@ -144,21 +145,35 @@ public sealed class OpenAiCompatibleProvider(string baseUrl, string? key, string
 /// Sends the prompt to a command the user configured, such as "claude -p". These are often agents that can act on the
 /// PC, and transcripts can contain text written by strangers, so known agents run with their tools switched off.
 /// </summary>
-public sealed class CommandProvider(string command) : IChatProvider
+public sealed partial class CommandProvider(string command) : IChatProvider
 {
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
 
-    /// <summary>Takes away an agent's tools, unless the user chose its tools or sandbox themselves.</summary>
+    /// <summary>
+    /// Takes away an agent's tools, unless the user chose its tools or sandbox themselves. The agent is recognised by any
+    /// path and behind launchers such as npx or wsl. If its tools cannot be switched off reliably, nothing is run.
+    /// </summary>
     internal static string WithoutTools(string command)
     {
-        var program = Path.GetFileNameWithoutExtension(command.Trim().Split(' ')[0].Trim('"')).ToLowerInvariant();
-        return program switch
-        {
-            "claude" when !command.Contains("--tools") => command.Trim() + " --tools \"\" --strict-mcp-config --no-session-persistence",
-            "codex" when !command.Contains("--sandbox") && !command.Contains(" -s ") => command.Trim() + " --sandbox read-only",
-            _ => command,
-        };
+        command = command.Trim();
+        var words = Token().Matches(command).Select(m => m.Value.Replace("\"", "")).ToList();
+        bool Uses(string agent) => words.Any(w => AgentName().Match(w) is { Success: true } m && m.Groups[1].Value.Equals(agent, StringComparison.OrdinalIgnoreCase));
+        bool Has(params string[] options) => words.Any(w => options.Any(o => w == o || w.StartsWith(o + "=", StringComparison.Ordinal)));
+
+        var restriction = Uses("claude") && !Has("--tools") ? " --tools \"\" --strict-mcp-config --no-session-persistence"
+            : Uses("codex") && !Has("--sandbox", "-s") ? " --sandbox read-only" : null;
+        if (restriction is null) return command;
+        // Options are added at the end, where a pipe or second command would receive them instead of the agent.
+        if (command.IndexOfAny(['|', '&', '<', '>', '^', '%', '\n', '\r']) >= 0 || words.Contains("--"))
+            throw new AiException("Use a simple command such as \"claude -p\", so its tools can be switched off safely.");
+        return command + restriction;
     }
+
+    // A word is any run of characters in which spaces only appear inside double quotes.
+    [GeneratedRegex("(?:[^\\s\"]|\"[^\"]*\"?)+")] private static partial Regex Token();
+    // Matches "claude", "C:\x\claude.exe", "@openai/codex@latest" and "@anthropic-ai/claude-code".
+    [GeneratedRegex(@"(?:^|[\\/])(claude|codex)(?:-code)?(?:\.(?:exe|cmd|bat|ps1|js))?(?:@[\w.-]+)?$", RegexOptions.IgnoreCase)]
+    private static partial Regex AgentName();
 
     public async IAsyncEnumerable<string> StreamAsync(ChatRequest request, [EnumeratorCancellation] CancellationToken ct)
     {

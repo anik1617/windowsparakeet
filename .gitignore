@@ -16,3 +16,6 @@ TestResults/
 !tests/**/fixtures/*.wav
 !src/**/Assets/*.wav
 *.log
+
+# Build output
+/dist/
