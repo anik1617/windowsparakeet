@@ -2,7 +2,7 @@ using WindowParakeet.Core.Speech;
 
 namespace WindowParakeet.Core.Data;
 
-public sealed record Dictation(
+public sealed record DictationEntry(
     Guid Id, DateTimeOffset CreatedAt, int DurationMs, string RawText, string Text, string? App, int WordCount);
 
 public enum TranscriptKind { File, Url, Meeting }

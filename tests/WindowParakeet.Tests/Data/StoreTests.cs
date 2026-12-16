@@ -18,7 +18,7 @@ public sealed class StoreTests : IDisposable
         Directory.Delete(_dir, true);
     }
 
-    private static Dictation Say(string text, DateTimeOffset? at = null) =>
+    private static DictationEntry Say(string text, DateTimeOffset? at = null) =>
         new(Guid.NewGuid(), at ?? DateTimeOffset.Now, 6000, text, text, "notepad", 10);
 
     [Fact]

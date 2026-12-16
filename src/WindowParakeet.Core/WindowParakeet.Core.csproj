@@ -3,6 +3,7 @@
     <TargetFramework>net9.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Anthropic" Version="13.22.0" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <PackageReference Include="org.k2fsa.sherpa.onnx" Version="2.0.4" />
     <InternalsVisibleTo Include="WindowParakeet.Tests" />

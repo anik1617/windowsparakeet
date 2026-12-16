@@ -14,4 +14,5 @@ TestResults/
 # Local recordings and logs
 *.wav
 !tests/**/fixtures/*.wav
+!src/**/Assets/*.wav
 *.log

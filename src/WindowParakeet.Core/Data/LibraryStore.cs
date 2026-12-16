@@ -87,7 +87,7 @@ public sealed class LibraryStore
 
     // ---- Dictations
 
-    public void AddDictation(Dictation d, bool keepHistory)
+    public void AddDictation(DictationEntry d, bool keepHistory)
     {
         using (var db = Open())
         {
@@ -107,9 +107,9 @@ public sealed class LibraryStore
         Changed?.Invoke();
     }
 
-    public List<Dictation> Dictations(string? search = null, int limit = 200) => Query(
+    public List<DictationEntry> Dictations(string? search = null, int limit = 200) => Query(
         @"SELECT * FROM dictations WHERE $q IS NULL OR text LIKE $q ESCAPE '\' ORDER BY created_at DESC LIMIT $n",
-        r => new Dictation(Id(r, 0), At(r, 1), r.GetInt32(2), r.GetString(3), r.GetString(4), Str(r, 5), r.GetInt32(6)),
+        r => new DictationEntry(Id(r, 0), At(r, 1), r.GetInt32(2), r.GetString(3), r.GetString(4), Str(r, 5), r.GetInt32(6)),
         ("$q", Like(search)), ("$n", limit));
 
     public void DeleteDictation(Guid id) => Change("DELETE FROM dictations WHERE id=$id", ("$id", id));

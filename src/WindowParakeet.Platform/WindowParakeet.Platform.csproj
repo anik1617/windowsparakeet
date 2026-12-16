@@ -1,10 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net9.0-windows</TargetFramework>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="NAudio" Version="3.3.0" />
+    <PackageReference Include="PDFsharp-MigraDoc-WPF" Version="6.5.1" />
     <ProjectReference Include="..\WindowParakeet.Core\WindowParakeet.Core.csproj" />
     <InternalsVisibleTo Include="WindowParakeet.Tests" />
   </ItemGroup>
