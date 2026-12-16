@@ -18,6 +18,7 @@ public sealed record AppSettings
     public bool RemoveUm { get; init; } = true;
     public bool KeepDictationHistory { get; init; } = true;
     public bool PlaySounds { get; init; } = true;
+    public string SpeechModel { get; init; } = "parakeet-v3";
     public string? MicrophoneId { get; init; }
     public bool RecordMicrophone { get; init; } = true;
     public bool RecordSystemAudio { get; init; } = true;

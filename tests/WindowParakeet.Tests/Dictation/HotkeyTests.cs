@@ -33,6 +33,13 @@ public class HotkeyTests
     public void GesturesRoundTrip(string text) => Assert.Equal(text, KeyGesture.Parse(text)!.ToString());
 
     [Theory]
+    [InlineData("RightCtrl", "Right Ctrl")]
+    [InlineData("Ctrl+Alt+M", "Ctrl + Alt + M")]
+    [InlineData("F13", "F13")]
+    [InlineData("", "None")]
+    public void ShortcutsAreShownReadably(string keys, string expected) => Assert.Equal(expected, KeyGesture.Display(keys));
+
+    [Theory]
     [InlineData("")]
     [InlineData("Nope+A")]
     [InlineData("Ctrl+Banana")]

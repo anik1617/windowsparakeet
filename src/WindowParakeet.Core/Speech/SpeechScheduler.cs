@@ -57,5 +57,14 @@ public sealed class SpeechScheduler(Func<ISpeechEngine> engineFactory) : IDispos
         finally { _loading.Release(); }
     }
 
+    /// <summary>Drops the loaded model once nothing is using it, so the next request loads the one now chosen.</summary>
+    public async Task ReloadAsync()
+    {
+        await _dictation.WaitAsync();
+        await _background.WaitAsync();
+        try { _engine?.Dispose(); _engine = null; }
+        finally { _background.Release(); _dictation.Release(); }
+    }
+
     public void Dispose() => _engine?.Dispose();
 }

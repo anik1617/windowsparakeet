@@ -79,6 +79,14 @@ public sealed class AiTests : IDisposable
         Assert.Contains("failed", failure.Message);
     }
 
+    [Theory]
+    [InlineData("claude -p", "claude -p --tools \"\" --strict-mcp-config --no-session-persistence")]
+    [InlineData("\"claude.exe\" -p", "\"claude.exe\" -p --tools \"\" --strict-mcp-config --no-session-persistence")]
+    [InlineData("claude -p --tools Read", "claude -p --tools Read")]
+    [InlineData("codex exec", "codex exec --sandbox read-only")]
+    [InlineData("my-llm --fast", "my-llm --fast")]
+    public void KnownAgentsLoseTheirTools(string command, string expected) => Assert.Equal(expected, CommandProvider.WithoutTools(command));
+
     [Fact]
     public async Task ServiceSavesSummariesAndOnlyFinishedChats()
     {
@@ -92,6 +100,8 @@ public sealed class AiTests : IDisposable
         var t = new Transcript { Title = "x", Text = "we chose blue", Notes = "ask Sam" };
         library.AddTranscript(t);
         await service.RunAutoPromptsAsync(t, default);
+        Assert.Empty(library.Results(t.Id)); // never automatic for command-line agents
+        await service.RunPromptAsync(t, library.Prompts(PromptCategory.Result)[0], null, default);
         var summary = library.Results(t.Id).Single();
         Assert.Equal("Summary", summary.PromptName);
         Assert.Contains("<transcript>\r\nwe chose blue".ReplaceLineEndings(), summary.Content.ReplaceLineEndings());

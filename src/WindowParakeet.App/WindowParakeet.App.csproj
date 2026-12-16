@@ -1,15 +1,23 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="..\WindowParakeet.Platform\WindowParakeet.Platform.csproj" />
-  </ItemGroup>
-
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net9.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>WindowParakeet</AssemblyName>
+    <RootNamespace>WindowParakeet.App</RootNamespace>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- WPF0001: the Windows 11 theme is still marked experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
-
+  <ItemGroup>
+    <!-- Windows Forms is only used for the tray icon. Its names clash with WPF's. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <Resource Include="Assets\*.ico" />
+    <EmbeddedResource Include="Assets\*.wav" LogicalName="%(Filename)%(Extension)" />
+    <ProjectReference Include="..\WindowParakeet.Platform\WindowParakeet.Platform.csproj" />
+  </ItemGroup>
 </Project>

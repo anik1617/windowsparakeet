@@ -1,0 +1,51 @@
+<Window x:Class="WindowParakeet.App.MeetingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WindowParakeet.App.Pages"
+        Title="Meeting" Icon="/Assets/app.ico" Width="420" Height="560" MinWidth="340" MinHeight="300" Topmost="True" ShowActivated="False">
+    <DockPanel Margin="16,12,16,16">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Ellipse x:Name="Dot" Width="10" Height="10" Fill="{StaticResource Danger}" Margin="0,0,8,0"/>
+            <TextBlock x:Name="Clock" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="Pause" Click="OnPause" Margin="0,0,8,0"/>
+                <Button Content="Stop and save" Style="{StaticResource Primary}" Click="OnStop"/>
+            </StackPanel>
+        </DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel x:Name="MicPanel">
+                <TextBlock Style="{StaticResource Muted}" FontSize="12" Text="You" Margin="0,0,0,4"/>
+                <ProgressBar x:Name="MicLevel" Maximum="1" AutomationProperties.Name="Microphone level"/>
+            </StackPanel>
+            <StackPanel x:Name="SystemPanel" Grid.Column="2">
+                <TextBlock Style="{StaticResource Muted}" FontSize="12" Text="Others" Margin="0,0,0,4"/>
+                <ProgressBar x:Name="SystemLevel" Maximum="1" AutomationProperties.Name="PC sound level"/>
+            </StackPanel>
+        </Grid>
+        <TextBox x:Name="MeetingTitle" DockPanel.Dock="Top" Margin="0,0,0,10" MaxLength="300" AutomationProperties.Name="Meeting title"/>
+        <Button DockPanel.Dock="Bottom" Content="Discard recording" Background="Transparent" BorderBrush="Transparent" HorizontalAlignment="Left"
+                Opacity="0.75" Click="OnDiscard" Margin="0,8,0,0"/>
+        <TabControl>
+            <TabItem Header="Notes">
+                <TextBox x:Name="Notes" Margin="0,10,0,0" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                         VerticalScrollBarVisibility="Auto" FontSize="14" AutomationProperties.Name="Notes"/>
+            </TabItem>
+            <TabItem Header="Live transcript">
+                <ScrollViewer x:Name="LiveScroll" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="Live">
+                        <TextBlock x:Name="LiveHint" Style="{StaticResource Muted}"
+                                   Text="A rough version appears here about every ten seconds. The final transcript is made from the whole recording."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Ask">
+                <DockPanel Margin="0,10,0,0">
+                    <WrapPanel x:Name="Quick" DockPanel.Dock="Top" Margin="0,0,0,8"/>
+                    <TextBox x:Name="Question" local:Hint.Text="Ask about the meeting so far" DockPanel.Dock="Bottom" Margin="0,8,0,0" KeyDown="OnQuestionKey" AutomationProperties.Name="Ask about the meeting so far"/>
+                    <RichTextBox x:Name="Answer" IsReadOnly="True" BorderThickness="0" Background="Transparent" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Answer"/>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

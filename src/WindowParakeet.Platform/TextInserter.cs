@@ -32,6 +32,8 @@ public sealed class TextInserter : ITextInserter, IDisposable
         _dispatcher = ready.Task.Result;
     }
 
+    public nint ForegroundWindow => GetForegroundWindow();
+
     public string? ForegroundApp()
     {
         GetWindowThreadProcessId(GetForegroundWindow(), out var id);

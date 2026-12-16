@@ -80,8 +80,13 @@ public sealed class AiService(SettingsStore settings, ISecretStore secrets, Libr
         return result;
     }
 
+    /// <summary>
+    /// Runs the prompts marked as automatic. Command-line agents are left out: a transcript of someone else's video
+    /// should never reach a program that might act on it without the user asking.
+    /// </summary>
     public async Task RunAutoPromptsAsync(Transcript transcript, CancellationToken ct)
     {
+        if (settings.Current.AiProvider == AiProviderInfo.Command) return;
         if (!IsConfigured || !settings.Current.AiAutoRunPrompts || transcript.Text.Length == 0) return;
         foreach (var prompt in library.Prompts(PromptCategory.Result).Where(p => p.AutoRun))
             await RunPromptAsync(transcript, prompt, null, ct);

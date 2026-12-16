@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace WindowParakeet.Core.Dictation;
 
 [Flags]
@@ -37,6 +39,10 @@ public sealed record KeyGesture(KeyModifiers Modifiers, int Key)
     }
 
     public static string? KeyName(int key) => Labels.GetValueOrDefault(key);
+
+    /// <summary>The shortcut as shown to people: "Right Ctrl" or "Ctrl + Alt + M".</summary>
+    public static string Display(string? keys) => string.IsNullOrEmpty(keys) ? "None"
+        : Regex.Replace(keys.Replace("+", " + "), "(?<=[a-z])(?=[A-Z])", " ");
 
     public override string ToString()
     {

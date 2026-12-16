@@ -1,0 +1,43 @@
+<UserControl x:Class="WindowParakeet.App.Pages.LibraryPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:WindowParakeet.App.Pages">
+    <DockPanel>
+        <TextBlock x:Name="Heading" DockPanel.Dock="Top" Style="{StaticResource Title}"/>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <ComboBox x:Name="Filter" DockPanel.Dock="Right" Width="150" Margin="10,0,0,0" SelectedIndex="0" SelectionChanged="OnFilter"
+                      AutomationProperties.Name="Show">
+                <ComboBoxItem Content="Everything"/>
+                <ComboBoxItem Content="Favourites"/>
+                <ComboBoxItem Content="Files"/>
+                <ComboBoxItem Content="Links"/>
+                <ComboBoxItem Content="Meetings"/>
+            </ComboBox>
+            <TextBox x:Name="Search" TextChanged="OnSearch" local:Hint.Text="Search titles, transcripts and notes" AutomationProperties.Name="Search transcripts"/>
+        </DockPanel>
+        <Grid>
+            <TextBlock x:Name="Empty" Style="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
+            <ListBox x:Name="List" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" Padding="0" KeyDown="OnListKey"
+                     MouseLeftButtonUp="OnListClick" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Transcripts">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="4,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="38"/><ColumnDefinition/><ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Icon}" FontSize="18" Text="{Binding Glyph}" Foreground="{StaticResource Coral}"/>
+                            <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                                <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Style="{StaticResource Muted}" Text="{Binding Preview}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                                <TextBlock Style="{StaticResource Muted}" Text="{Binding When}" TextAlignment="Right"/>
+                                <TextBlock Style="{StaticResource Muted}" Text="{Binding Length}" TextAlignment="Right" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+    </DockPanel>
+</UserControl>

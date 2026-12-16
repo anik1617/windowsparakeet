@@ -140,10 +140,25 @@ public sealed class OpenAiCompatibleProvider(string baseUrl, string? key, string
     };
 }
 
-/// <summary>Sends the prompt to a command the user configured, such as "claude -p".</summary>
+/// <summary>
+/// Sends the prompt to a command the user configured, such as "claude -p". These are often agents that can act on the
+/// PC, and transcripts can contain text written by strangers, so known agents run with their tools switched off.
+/// </summary>
 public sealed class CommandProvider(string command) : IChatProvider
 {
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
+
+    /// <summary>Takes away an agent's tools, unless the user chose its tools or sandbox themselves.</summary>
+    internal static string WithoutTools(string command)
+    {
+        var program = Path.GetFileNameWithoutExtension(command.Trim().Split(' ')[0].Trim('"')).ToLowerInvariant();
+        return program switch
+        {
+            "claude" when !command.Contains("--tools") => command.Trim() + " --tools \"\" --strict-mcp-config --no-session-persistence",
+            "codex" when !command.Contains("--sandbox") && !command.Contains(" -s ") => command.Trim() + " --sandbox read-only",
+            _ => command,
+        };
+    }
 
     public async IAsyncEnumerable<string> StreamAsync(ChatRequest request, [EnumeratorCancellation] CancellationToken ct)
     {
@@ -158,7 +173,7 @@ public sealed class CommandProvider(string command) : IChatProvider
             var start = new ProcessStartInfo("cmd.exe")
             {
                 // The command is the user's own setting. Transcript text only ever travels through standard input.
-                Arguments = $"/d /s /c \"{command}\"", WorkingDirectory = folder.FullName, CreateNoWindow = true, UseShellExecute = false,
+                Arguments = $"/d /s /c \"{WithoutTools(command)}\"", WorkingDirectory = folder.FullName, CreateNoWindow = true, UseShellExecute = false,
                 RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
                 StandardInputEncoding = new UTF8Encoding(false), StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
             };
