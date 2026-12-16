@@ -1,0 +1,17 @@
+# Upstream Mac app, kept locally as reference only. It is its own git repo.
+/macparakeet/
+
+# Speech models (hundreds of MB)
+/models/
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Local recordings and logs
+*.wav
+!tests/**/fixtures/*.wav
+*.log
