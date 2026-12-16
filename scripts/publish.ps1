@@ -20,6 +20,13 @@ if (Test-Path $target) { Remove-Item $target -Recurse -Force }
 New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
 Copy-Item $out $target -Recurse
 
+# Reuse speech models already downloaded into this checkout, instead of downloading them again.
+$models = Join-Path $env:LOCALAPPDATA 'WindowParakeet\models'
+foreach ($folder in Get-ChildItem (Join-Path $root 'models') -Directory -ErrorAction SilentlyContinue) {
+    $copy = Join-Path $models $folder.Name
+    if (-not (Test-Path $copy)) { New-Item -ItemType Directory -Force $models | Out-Null; Copy-Item $folder.FullName $copy -Recurse }
+}
+
 $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\WindowParakeet.lnk'))
 $shortcut.TargetPath = Join-Path $target 'WindowParakeet.exe'
 $shortcut.WorkingDirectory = $target

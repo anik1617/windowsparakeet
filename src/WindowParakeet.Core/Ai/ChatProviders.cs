@@ -157,16 +157,20 @@ public sealed partial class CommandProvider(string command) : IChatProvider
     {
         command = command.Trim();
         var words = Token().Matches(command).Select(m => m.Value.Replace("\"", "")).ToList();
-        bool Uses(string agent) => words.Any(w => AgentName().Match(w) is { Success: true } m && m.Groups[1].Value.Equals(agent, StringComparison.OrdinalIgnoreCase));
-        bool Has(params string[] options) => words.Any(w => options.Any(o => w == o || w.StartsWith(o + "=", StringComparison.Ordinal)));
+        var at = words.FindIndex(w => AgentName().IsMatch(w));
+        // Mentioned, but not as a plain program name. For example cmd /c "claude -p", where options would go to cmd.
+        var hidden = words.Where((_, i) => i != at).Any(w => w.Contains("claude", StringComparison.OrdinalIgnoreCase) || w.Contains("codex", StringComparison.OrdinalIgnoreCase));
+        if (at < 0 && !hidden) return command;
 
-        var restriction = Uses("claude") && !Has("--tools") ? " --tools \"\" --strict-mcp-config --no-session-persistence"
-            : Uses("codex") && !Has("--sandbox", "-s") ? " --sandbox read-only" : null;
-        if (restriction is null) return command;
         // Options are added at the end, where a pipe or second command would receive them instead of the agent.
-        if (command.IndexOfAny(['|', '&', '<', '>', '^', '%', '\n', '\r']) >= 0 || words.Contains("--"))
+        var options = words.Skip(at + 1).ToList();
+        if (hidden || command.IndexOfAny(['|', '&', '<', '>', '^', '%', '\n', '\r']) >= 0 || options.Contains("--"))
             throw new AiException("Use a simple command such as \"claude -p\", so its tools can be switched off safely.");
-        return command + restriction;
+
+        bool Has(params string[] names) => options.Any(o => names.Any(n => o == n || o.StartsWith(n + "=", StringComparison.Ordinal)));
+        return AgentName().Match(words[at]).Groups[1].Value.Equals("claude", StringComparison.OrdinalIgnoreCase)
+            ? Has("--tools") ? command : command + " --tools \"\" --strict-mcp-config --no-session-persistence"
+            : Has("--sandbox", "-s") ? command : command + " --sandbox read-only";
     }
 
     // A word is any run of characters in which spaces only appear inside double quotes.
