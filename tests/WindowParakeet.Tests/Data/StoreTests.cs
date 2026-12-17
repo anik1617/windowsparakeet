@@ -136,6 +136,7 @@ public sealed class StoreTests : IDisposable
             downgrade.CommandText = "ALTER TABLE transcripts DROP COLUMN speaker_count; PRAGMA user_version=1;";
             downgrade.ExecuteNonQuery();
         }
+        SqliteConnection.ClearAllPools(); // an update always starts the app again, so no connection remembers the old layout
         var upgraded = Store();
         Assert.Equal(("old", "hello", null), (upgraded.Transcript(t.Id)!.Title, upgraded.Transcript(t.Id)!.Text, upgraded.Transcript(t.Id)!.SpeakerCount));
         Assert.Equal(6, upgraded.Prompts(PromptCategory.Result).Count); // built-in prompts are not added twice
