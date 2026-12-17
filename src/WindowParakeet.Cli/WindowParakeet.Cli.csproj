@@ -1,10 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net9.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <AssemblyName>windowparakeet-cli</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The app gets this from .NET. This tool does not, and PDFsharp asks for 8.0.1, which has known security problems. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
     <ProjectReference Include="..\WindowParakeet.Platform\WindowParakeet.Platform.csproj" />
   </ItemGroup>
 </Project>

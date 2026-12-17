@@ -5,8 +5,6 @@
     <LangVersion>latest</LangVersion>
     <Version>0.1.0</Version>
     <Product>WindowParakeet</Product>
-    <!-- Built with the .NET 9 SDK, but prefer the newest installed runtime. -->
-    <RollForward>LatestMajor</RollForward>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 </Project>

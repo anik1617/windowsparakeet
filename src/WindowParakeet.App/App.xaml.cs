@@ -20,6 +20,7 @@ public partial class App : Application
         Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(AppPaths.Home.ToUpperInvariant())))[..16];
 
     private Mutex? _instance;
+    private Mutex? _running; // the installer looks for this one, so it never replaces files under a running app
     private EventWaitHandle? _showSignal;
     private Forms.NotifyIcon? _tray;
     private OverlayWindow _overlay = null!;
@@ -42,7 +43,8 @@ public partial class App : Application
         _instance = new Mutex(true, InstanceName, out var first);
         _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".Show");
         if (!first) { _showSignal.Set(); Shutdown(); return; }
-        ThreadPool.RegisterWaitForSingleObject(_showSignal, (_, _) => Dispatcher.BeginInvoke(ShowMain), null, -1, false);
+        _running = new Mutex(false, @"Local\WindowParakeet.Running");
+        ThreadPool.RegisterWaitForSingleObject(_showSignal,(_, _) => Dispatcher.BeginInvoke(ShowMain), null, -1, false);
 
         Services = new AppServices();
         _api = new Api(this);

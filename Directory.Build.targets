@@ -1,0 +1,8 @@
+<Project>
+  <!-- PDFsharp brings sample code and Microsoft's Segoe WP fonts. The app uses neither, and the fonts are not open source. -->
+  <Target Name="LeaveOutPdfSharpExtras" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <RuntimeCopyLocalItems Remove="@(RuntimeCopyLocalItems)" Condition="'%(Filename)' == 'PdfSharp.WPFonts' or '%(Filename)' == 'PdfSharp.Snippets-wpf' or '%(Filename)' == 'PdfSharp.Quality-wpf'" />
+    </ItemGroup>
+  </Target>
+</Project>

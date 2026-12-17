@@ -10,12 +10,15 @@ WindowParakeet is licensed under the [GPL-3.0](LICENSE). It builds on the work b
 
 ## Libraries included in the app
 
+Their full licence texts are in [`licenses`](licenses), which is installed with the app.
+
 | Library | Licence |
 |---|---|
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Apache-2.0 |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime), included in sherpa-onnx | MIT |
 | [NAudio](https://github.com/naudio/NAudio) | MIT |
-| [Anthropic C# SDK](https://github.com/anthropics/anthropic-sdk-csharp) | Apache-2.0 |
+| [Anthropic C# SDK](https://github.com/anthropics/anthropic-sdk-csharp) | Apache-2.0, with parts under MIT |
+| [.NET](https://github.com/dotnet/runtime), with WPF and Windows Forms | MIT |
 | [PDFsharp and MigraDoc](https://github.com/empira/PDFsharp) 6.2 | MIT |
 | [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore) and other .NET libraries | MIT |
 | [SQLitePCLRaw](https://github.com/ericsink/SQLitePCL.raw) | Apache-2.0 |
@@ -51,3 +54,5 @@ These are not part of this repository or the app. Each has its own terms, which 
 | pyannote segmentation 3.0 | [pyannote on Hugging Face](https://huggingface.co/pyannote/segmentation-3.0), converted by sherpa-onnx |
 | WeSpeaker ResNet34-LM voice model | [WeSpeaker](https://github.com/wenet-e2e/wespeaker), converted by sherpa-onnx |
 | yt-dlp | [yt-dlp](https://github.com/yt-dlp/yt-dlp) |
+
+The installer downloads the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) from Microsoft if the PC does not have it.
