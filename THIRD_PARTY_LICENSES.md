@@ -16,6 +16,7 @@ Their full licence texts are in [`licenses`](licenses), which is installed with 
 |---|---|
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Apache-2.0 |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime), included in sherpa-onnx | MIT |
+| [SharpZipLib](https://github.com/icsharpcode/SharpZipLib) | MIT |
 | [NAudio](https://github.com/naudio/NAudio) | MIT |
 | [Anthropic C# SDK](https://github.com/anthropics/anthropic-sdk-csharp) | Apache-2.0, with parts under MIT |
 | [.NET](https://github.com/dotnet/runtime), with WPF and Windows Forms | MIT |

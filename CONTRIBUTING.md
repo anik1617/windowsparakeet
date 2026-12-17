@@ -4,7 +4,7 @@ Thank you for helping. Small fixes are as welcome as large features.
 
 ## Without writing code
 
-- **Report a bug** or **suggest a feature** with the [issue forms](https://github.com/anik1617/windowparakeet/issues/new/choose).
+- **Report a bug** or **suggest a feature** with the [issue forms](https://github.com/anik1617/windowsparakeet/issues/new/choose).
 - **Test it** on your PC, with your microphone and your meeting app, and say what happened. Reports from Windows 10 and from Arm PCs are especially useful.
 - **Improve the writing.** If something in the app or these pages confused you, that is a bug.
 
@@ -15,8 +15,8 @@ Do not attach private recordings or transcripts. Issues are public.
 You need Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node.js](https://nodejs.org) 22 or later.
 
 ```powershell
-git clone https://github.com/anik1617/windowparakeet.git
-cd windowparakeet
+git clone https://github.com/anik1617/windowsparakeet.git
+cd windowsparakeet
 dotnet run --project src\WindowParakeet.App
 ```
 
@@ -32,7 +32,7 @@ Run the tests with `dotnet test`. They need no microphone and no speech model.
 
 | Project | Contents |
 |---|---|
-| `WindowParakeet.Core` | Text cleanup, speech, library, AI and exports. No Windows calls, except for unpacking models. |
+| `WindowParakeet.Core` | Text cleanup, speech, library, AI and exports. No Windows calls. |
 | `WindowParakeet.Platform` | Keyboard hook, pasting, audio capture, decoding and PDF |
 | `WindowParakeet.App` | The app: windows, tray icon, dictation pill, and the requests the interface can make (`Web`) |
 | `WindowParakeet.Ui` | The interface, in React and Tailwind. Building the app builds it too. |

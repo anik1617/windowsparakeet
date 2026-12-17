@@ -3,13 +3,14 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call: # a release runs the same checks first
 permissions:
   contents: read
 concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  test:
+  build:
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
@@ -20,10 +21,26 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: dotnet test -c Release
-      - name: Build the installer
-        run: scripts\publish.ps1 -Installer
+      - run: scripts\publish.ps1 -Installer
       - uses: actions/upload-artifact@v7
         with:
           name: WindowParakeet-Setup
           path: dist/WindowParakeet-Setup.exe
+          if-no-files-found: error
           retention-days: 7
+
+  # Installs and uses the app on clean machines. Windows Server 2022 is close to Windows 10, and 2025 to Windows 11.
+  install:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v8
+        with: { name: WindowParakeet-Setup, path: setup }
+      - run: scripts\smoke-test.ps1 (Resolve-Path setup\WindowParakeet-Setup.exe) -Speech

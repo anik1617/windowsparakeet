@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using WindowParakeet.Core.Media;
 
 namespace WindowParakeet.Core.Speech;
@@ -74,18 +73,7 @@ public sealed class ModelCatalog(string modelsFolder)
         {
             await FileDownloader.DownloadAsync(file.Url, archive, file.Sha256, progress, ct);
             var contents = Path.Combine(staging, "contents");
-            Directory.CreateDirectory(contents);
-
-            // tar.exe ships with Windows 10 and later, and .NET itself cannot read bzip2.
-            var tar = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "tar.exe"))
-            {
-                CreateNoWindow = true, RedirectStandardError = true,
-            };
-            foreach (var argument in new[] { "-xf", archive, "-C", contents }) tar.ArgumentList.Add(argument);
-            using var process = Process.Start(tar)!;
-            var errors = await process.StandardError.ReadToEndAsync(ct);
-            await process.WaitForExitAsync(ct);
-            if (process.ExitCode != 0) throw new InvalidDataException($"Could not unpack the model: {errors.Trim()}");
+            await Archive.UnpackAsync(archive, contents, ct);
 
             var unpacked = Directory.GetDirectories(contents).Single();
             var destination = Path.GetFileName(unpacked) == model.Folder

@@ -11,9 +11,9 @@ AppVersion={#AppVersion}
 AppVerName=WindowParakeet {#AppVersion}
 VersionInfoVersion={#AppVersion}
 AppPublisher=WindowParakeet contributors
-AppPublisherURL=https://github.com/anik1617/windowparakeet
-AppSupportURL=https://github.com/anik1617/windowparakeet/issues
-AppUpdatesURL=https://github.com/anik1617/windowparakeet/releases
+AppPublisherURL=https://github.com/anik1617/windowsparakeet
+AppSupportURL=https://github.com/anik1617/windowsparakeet/issues
+AppUpdatesURL=https://github.com/anik1617/windowsparakeet/releases
 ; Installs for one person, so Windows never asks for an administrator.
 PrivilegesRequired=lowest
 DefaultDirName={localappdata}\Programs\WindowParakeet

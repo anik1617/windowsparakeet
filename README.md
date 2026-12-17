@@ -8,7 +8,7 @@
 
 Free voice typing, transcription and meeting notes for Windows. Your audio never leaves your PC.
 
-<a href="https://github.com/anik1617/windowparakeet/releases/latest/download/WindowParakeet-Setup.exe"><img src="docs/media/download.svg" width="260" alt="Download for Windows"></a>
+<a href="https://github.com/anik1617/windowsparakeet/releases/latest/download/WindowParakeet-Setup.exe"><img src="docs/media/download.svg" width="260" alt="Download for Windows"></a>
 
 Windows 10 or 11. No account, no subscription, no graphics card.
 
@@ -21,7 +21,7 @@ Windows 10 or 11. No account, no subscription, no graphics card.
 
 ## Get started
 
-1. **[Download the installer](https://github.com/anik1617/windowparakeet/releases/latest/download/WindowParakeet-Setup.exe)** and open it. It does not need an administrator.
+1. **[Download the installer](https://github.com/anik1617/windowsparakeet/releases/latest/download/WindowParakeet-Setup.exe)** and open it. It does not need an administrator.
 2. Let the app download its speech model. This is 488 MB, and happens once.
 3. Click into any text box, hold **Right Ctrl**, talk, and let go.
 

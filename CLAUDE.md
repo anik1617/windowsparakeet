@@ -29,6 +29,7 @@ Set `WINDOWPARAKEET_HOME` to a temporary folder before running the app or comman
 - `TranscriptionService` runs one job at a time. It saves with `LibraryStore.SaveResult`, which leaves titles, notes and speaker names alone because the user may edit them during a job.
 - Meetings record two WAV tracks. `TrackWriter` fills gaps with silence, because Windows sends nothing while the PC is quiet. `MeetingMerger` removes speech the microphone overheard.
 - Releases include .NET. A tag such as `v0.2.0` makes GitHub build a draft release, and must match `Version` in `Directory.Build.props`.
+- `scripts/smoke-test.ps1` installs and uses the app on GitHub's clean machines. Do not call tools that come with Windows without checking Windows 10: its `tar` hangs on bzip2.
 
 ## Rules
 
