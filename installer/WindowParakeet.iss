@@ -30,12 +30,19 @@ ChangesEnvironment=yes
 UninstallDisplayIcon={app}\WindowParakeet.exe
 SetupIconFile=..\src\WindowParakeet.App\Assets\app.ico
 WizardStyle=modern dark
+WizardImageFile=side.png
+WizardSmallImageFile=icon.png
 OutputDir=..\dist
 OutputBaseFilename=WindowParakeet-Setup
 Compression=lzma2/max
 SolidCompression=yes
 
 [Messages]
+WizardSelectTasks=Install WindowParakeet
+SelectTasksDesc=It installs for your account only and needs about 200 MB.
+SelectTasksLabel2=Both of these are optional.
+FinishedHeadingLabel=Ready to talk
+FinishedLabel=WindowParakeet is in your Start menu. The first time it opens, it offers to download its speech model (488 MB).
 SetupAppRunningError=WindowParakeet is open. Right-click its icon near the clock and choose Quit, then click OK.
 UninstallAppRunningError=WindowParakeet is open. Right-click its icon near the clock and choose Quit, then click OK.
 ConfirmUninstall=Remove WindowParakeet from this PC?%n%nYour recordings, transcripts, settings and speech models stay in %LOCALAPPDATA%\WindowParakeet.
@@ -78,6 +85,11 @@ var
   Version: String;
 begin
   Result := RegQueryStringValue(Root, Key, 'pv', Version) and (Version <> '') and (Version <> '0.0.0.0');
+end;
+
+procedure CurPageChanged(Page: Integer);
+begin
+  if Page = wpSelectTasks then WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
 end;
 
 { Windows 11 includes WebView2. A few Windows 10 PCs do not have it. }
