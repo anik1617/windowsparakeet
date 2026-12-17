@@ -12,7 +12,7 @@ foreach ($project in 'Cli', 'App') {
     dotnet publish (Join-Path $root "src\WindowParakeet.$project") -c Release -r win-x64 --self-contained true -o $out --nologo -v quiet
     if ($LASTEXITCODE -ne 0) { throw "Building $project failed." }
 }
-Copy-Item (Join-Path $root 'LICENSE'), (Join-Path $root 'THIRD_PARTY_LICENSES.md') $out
+Copy-Item (Join-Path $root 'LICENSE'), (Join-Path $root 'NOTICE'), (Join-Path $root 'THIRD_PARTY_LICENSES.md') $out
 Copy-Item (Join-Path $root 'licenses') $out -Recurse
 "Built: $out"
 if (-not $Installer) { return }
