@@ -1,0 +1,48 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  # Runs code from packages, so it gets no permission to change anything.
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - name: Check that the tag matches the version
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "The tag is $env:GITHUB_REF_NAME, but Directory.Build.props says $version." }
+      - uses: actions/setup-dotnet@v6
+        with: { global-json-file: global.json }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: dotnet test -c Release
+      - run: scripts\publish.ps1 -Installer
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: dist/WindowParakeet-Setup.exe
+          if-no-files-found: error
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: installer }
+      - run: sha256sum WindowParakeet-Setup.exe > WindowParakeet-Setup.exe.sha256
+      - uses: actions/attest@v4
+        with: { subject-path: WindowParakeet-Setup.exe }
+      - run: gh release create "$GITHUB_REF_NAME" WindowParakeet-Setup.exe WindowParakeet-Setup.exe.sha256 --draft --verify-tag --generate-notes --title "WindowParakeet ${GITHUB_REF_NAME#v}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

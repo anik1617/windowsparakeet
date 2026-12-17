@@ -1,0 +1,35 @@
+name: Something is broken
+description: The app did something wrong, or did not do something it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please do not include private recordings, transcripts or API keys.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Pictures help.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: It is at the bottom of Settings.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows
+      options: [Windows 11, Windows 10, Windows 11 on Arm]
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: If the app showed an error, paste the last lines of the newest file in `%LOCALAPPDATA%\WindowParakeet\logs`. Read it first and remove anything private.
+      render: text

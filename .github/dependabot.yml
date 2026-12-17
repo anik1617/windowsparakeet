@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule: { interval: monthly }
+    groups: { nuget: { patterns: ["*"] } }
+    ignore:
+      # From 6.5 it is AGPL and needs a licence key.
+      - dependency-name: PDFsharp-MigraDoc-WPF
+        versions: [">=6.3"]
+  - package-ecosystem: npm
+    directory: /src/WindowParakeet.Ui
+    schedule: { interval: monthly }
+    groups: { npm: { patterns: ["*"] } }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ["*"] } }
