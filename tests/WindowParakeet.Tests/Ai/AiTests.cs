@@ -122,6 +122,7 @@ public sealed class AiTests : IDisposable
         Assert.Equal("Summary", summary.PromptName);
         Assert.Contains("<transcript>\r\nwe chose blue".ReplaceLineEndings(), summary.Content.ReplaceLineEndings());
         Assert.Contains("ask Sam", summary.Content);
+        Assert.Contains("Write in English.", summary.Content); // an English meeting was once summarised in German
 
         settings.Update(s => s with { AiCommand = "exit 1" });
         await Assert.ThrowsAsync<AiException>(() => service.AskAsync(t, "which colour?", null, default));
