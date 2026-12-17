@@ -14,7 +14,9 @@ namespace WindowParakeet.App;
 public partial class App : Application
 {
     private const string HandsFree = "handsfree", Meeting = "meeting", TransformPrefix = "transform:";
-    private const string ShowSignal = @"Local\WindowParakeet.Show";
+    // One copy per library, so a test copy with its own WINDOWPARAKEET_HOME can run beside the real one.
+    private static readonly string InstanceName = @"Local\WindowParakeet." +
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(AppPaths.Home.ToUpperInvariant())))[..16];
 
     private Mutex? _instance;
     private EventWaitHandle? _showSignal;
@@ -35,8 +37,8 @@ public partial class App : Application
         TaskScheduler.UnobservedTaskException += (_, error) => Log(error.Exception);
 
         // A second copy would fight over the shortcuts, so it just brings the first one forward.
-        _instance = new Mutex(true, @"Local\WindowParakeet", out var first);
-        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignal);
+        _instance = new Mutex(true, InstanceName, out var first);
+        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".Show");
         if (!first) { _showSignal.Set(); Shutdown(); return; }
         ThreadPool.RegisterWaitForSingleObject(_showSignal, (_, _) => Dispatcher.BeginInvoke(ShowMain), null, -1, false);
 

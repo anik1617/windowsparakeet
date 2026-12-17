@@ -23,6 +23,8 @@ public sealed record Transcript
     public double DurationSeconds { get; init; }
     public string Text { get; init; } = "";
     public IReadOnlyList<Word> Words { get; init; } = [];
+    /// <summary>How many people the user says are speaking, or null to work it out. In a meeting this leaves out the user.</summary>
+    public int? SpeakerCount { get; init; }
     public IReadOnlyDictionary<string, string> SpeakerNames { get; init; } = new Dictionary<string, string>();
     public string Notes { get; init; } = "";
     public bool IsFavorite { get; init; }

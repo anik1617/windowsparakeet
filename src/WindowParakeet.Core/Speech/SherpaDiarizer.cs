@@ -10,7 +10,7 @@ public sealed class SherpaDiarizer(ModelCatalog catalog) : IDiarizer
 
     public bool IsAvailable => catalog.IsInstalled(Model);
 
-    public IReadOnlyList<SpeakerTurn> Diarize(float[] samples, CancellationToken ct)
+    public IReadOnlyList<SpeakerTurn> Diarize(float[] samples, int? speakers, CancellationToken ct)
     {
         var folder = catalog.FolderOf(Model);
         var config = new OfflineSpeakerDiarizationConfig();
@@ -18,7 +18,7 @@ public sealed class SherpaDiarizer(ModelCatalog catalog) : IDiarizer
         config.Segmentation.NumThreads = ParakeetEngine.DefaultThreads;
         config.Embedding.Model = Path.Combine(folder, Model.Files[1].Installs);
         config.Embedding.NumThreads = ParakeetEngine.DefaultThreads;
-        config.Clustering.NumClusters = -1; // unknown number of people
+        config.Clustering.NumClusters = speakers ?? -1; // -1 works it out, using the threshold below
         config.Clustering.Threshold = 0.5f;
         config.MinDurationOn = 0.3f;
         config.MinDurationOff = 0.5f;

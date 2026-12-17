@@ -23,6 +23,10 @@
             </StackPanel>
         </UniformGrid>
         <TextBox x:Name="MeetingTitle" DockPanel.Dock="Top" Margin="0,0,0,10" MaxLength="300" AutomationProperties.Name="Meeting title"/>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <ComboBox x:Name="People" DockPanel.Dock="Right" Width="130" AutomationProperties.Name="How many other people"/>
+            <TextBlock Text="How many other people?" VerticalAlignment="Center" ToolTip="Leave this on Automatic if you are not sure. You can change it after the meeting too."/>
+        </DockPanel>
         <Button DockPanel.Dock="Bottom" Content="Discard recording" Background="Transparent" BorderBrush="Transparent" HorizontalAlignment="Left"
                 Opacity="0.75" Click="OnDiscard" Margin="0,8,0,0"/>
         <TabControl>

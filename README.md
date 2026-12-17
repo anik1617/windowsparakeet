@@ -11,6 +11,7 @@ It is a Windows rewrite of [MacParakeet](https://github.com/moona3k/macparakeet)
 - **Dictation in any app.** Hold Right Ctrl, speak, let go, and the text is pasted where your cursor is. Double-tap for hands-free. Esc cancels.
 - **Files and links.** Drop in audio, video or a folder, or paste a YouTube, Apple Podcasts or other video link.
 - **Meetings.** Records your microphone and the PC's sound as two tracks, shows live text as people talk, then makes a full one. Recordings survive a crash.
+- **Speakers.** Labels who said what, and you can say how many people there were, before or afterwards.
 - **Library.** Search, play back, rename speakers, find and replace, take notes, and export to text, Markdown, Word, PDF, SRT, VTT or JSON.
 - **Vocabulary.** Fix names, expand spoken snippets, and press Enter by voice.
 - **AI, if you want it.** Summaries, questions about a transcript, and Transforms that rewrite selected text in any app. Works with Claude, OpenAI, Gemini, OpenRouter, Ollama, LM Studio and others.

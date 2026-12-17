@@ -20,6 +20,15 @@ internal static partial class Ui
         page.Unloaded += (_, _) => { services.Library.Changed -= Changed; timer.Stop(); };
     }
 
+    /// <summary>Fills a box with "Automatic" and 1 to 10. <see cref="People"/> reads it back.</summary>
+    public static void OfferPeople(ComboBox box)
+    {
+        box.ItemsSource = Enumerable.Range(0, 11).Select(n => n == 0 ? "Automatic" : $"{n}").ToList();
+        box.SelectedIndex = 0;
+    }
+
+    public static int? People(ComboBox box) => box.SelectedIndex > 0 ? box.SelectedIndex : null;
+
     public static bool Confirm(string question, string action) =>
         MessageBox.Show($"{question}\n\nPress OK to {action}.", "WindowParakeet", MessageBoxButton.OKCancel, MessageBoxImage.Warning,
             MessageBoxResult.Cancel) == MessageBoxResult.OK;

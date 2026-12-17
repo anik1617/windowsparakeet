@@ -79,6 +79,50 @@ public sealed class TranscriptionServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task SpeakerCountReachesTheDetectorAndIsRemembered()
+    {
+        var done = await RunAsync(s => s.AddFile("talk.mp3", 3));
+        Assert.Equal((3, 3), (_diarizer.Asked, done.SpeakerCount));
+    }
+
+    [Fact]
+    public async Task OnePersonIsNeverSplit()
+    {
+        _diarizer.Fails = true; // not even needed
+        var done = await RunAsync(s => s.AddFile("talk.mp3", 1));
+        Assert.All(done.Words, w => Assert.Equal("Speaker 1", w.Speaker));
+    }
+
+    [Fact]
+    public async Task CheckingSpeakersAgainKeepsCorrectionsAndTheUsersOwnWords()
+    {
+        File.WriteAllText(Path.Combine(_dir, MeetingFiles.System), "");
+        Word Said(string text, double at, string who) => new(text, at, at + 0.5) { Speaker = who };
+        var t = new Transcript
+        {
+            Kind = TranscriptKind.Meeting, Status = TranscriptStatus.Completed, SourcePath = _dir, Text = "x",
+            Words = [Said("corrected", 0, "Speaker 1"), Said("mine", 1, "Me"), Said("reply", 2, "Speaker 1")],
+            SpeakerNames = new Dictionary<string, string> { ["Speaker 1"] = "Ana" },
+        };
+        _library.AddTranscript(t);
+        _diarizer.Turns = [new(0, 1.5, 8), new(1.9, 3, 4)];
+        await Service().RedetectSpeakersAsync(t.Id, 2, default);
+
+        var saved = _library.Transcript(t.Id)!;
+        Assert.Equal(["corrected:Speaker 1", "mine:Me", "reply:Speaker 2"], saved.Words.Select(w => $"{w.Text}:{w.Speaker}"));
+        Assert.Equal((2, 0), (saved.SpeakerCount, saved.SpeakerNames.Count));
+    }
+
+    [Fact]
+    public async Task MissingAudioLeavesTheSpeakersAlone()
+    {
+        var t = new Transcript { Status = TranscriptStatus.Completed, SourcePath = Path.Combine(_dir, "gone.mp3"), Words = [new Word("a", 0, 1) { Speaker = "Speaker 1" }] };
+        _library.AddTranscript(t);
+        await Assert.ThrowsAsync<FileNotFoundException>(() => Service().RedetectSpeakersAsync(t.Id, 2, default));
+        Assert.Null(_library.Transcript(t.Id)!.SpeakerCount);
+    }
+
+    [Fact]
     public async Task CancelStopsAWaitingJob()
     {
         _audio.Gate.Reset();
@@ -161,7 +205,14 @@ public sealed class TranscriptionServiceTests : IDisposable
     {
         public bool Fails;
         public bool IsAvailable => true;
-        public IReadOnlyList<SpeakerTurn> Diarize(float[] samples, CancellationToken ct) =>
+        public int? Asked;
+        public IReadOnlyList<SpeakerTurn>? Turns;
+        public IReadOnlyList<SpeakerTurn> Diarize(float[] samples, int? speakers, CancellationToken ct)
+        {
+            Asked = speakers;
+            return Turns ?? Default();
+        }
+        private IReadOnlyList<SpeakerTurn> Default() =>
             Fails ? throw new InvalidOperationException("model broke") : [new(0, 100, 3)];
     }
 }

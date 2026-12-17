@@ -25,6 +25,7 @@
                     <Button.ContextMenu>
                         <ContextMenu>
                             <MenuItem Header="Find and replace..." Click="OnReplace"/>
+                            <MenuItem x:Name="PeopleMenu"/>
                             <MenuItem Header="Transcribe again" Click="OnRetry"/>
                             <MenuItem Header="Show the file" Click="OnShowFile"/>
                             <Separator/>

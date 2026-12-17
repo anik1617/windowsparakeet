@@ -49,6 +49,7 @@ public sealed class LibraryStore
             id TEXT PRIMARY KEY, transcript_id TEXT NOT NULL REFERENCES transcripts(id) ON DELETE CASCADE,
             role TEXT NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL);
         """,
+        "ALTER TABLE transcripts ADD COLUMN speaker_count INTEGER;",
     ];
 
     private readonly string _connectionString;
@@ -128,11 +129,11 @@ public sealed class LibraryStore
 
     public void AddTranscript(Transcript t) => Change("""
         INSERT INTO transcripts(id,created_at,kind,status,title,source_path,source_url,audio_path,duration,text,words,
-            speaker_names,notes,favorite,error)
-        VALUES ($id,$at,$kind,$status,$title,$path,$url,$audio,$duration,$text,$words,$speakers,$notes,$fav,$error)
+            speaker_names,notes,favorite,error,speaker_count)
+        VALUES ($id,$at,$kind,$status,$title,$path,$url,$audio,$duration,$text,$words,$speakers,$notes,$fav,$error,$people)
         """,
         [.. ResultFields(t), ("$at", t.CreatedAt), ("$kind", t.Kind), ("$title", t.Title), ("$path", t.SourcePath),
-            ("$url", t.SourceUrl), ("$speakers", JsonSerializer.Serialize(t.SpeakerNames)), ("$notes", t.Notes), ("$fav", t.IsFavorite)]);
+            ("$url", t.SourceUrl), ("$speakers", JsonSerializer.Serialize(t.SpeakerNames)), ("$notes", t.Notes), ("$fav", t.IsFavorite), ("$people", t.SpeakerCount)]);
 
     /// <summary>
     /// Saves recognition output only. The title, notes, speaker names and favourite may have been edited while
@@ -171,6 +172,10 @@ public sealed class LibraryStore
     public void SetFavorite(Guid id, bool favorite) => SetField(id, "favorite", favorite);
     public void SetSpeakerNames(Guid id, IReadOnlyDictionary<string, string> names) =>
         SetField(id, "speaker_names", JsonSerializer.Serialize(names));
+    /// <summary>Saves a new speaker split. Names are cleared, because "Speaker 2" may now be someone else.</summary>
+    public void SetSpeakers(Guid id, int? count, IReadOnlyList<Word> words) =>
+        Change("UPDATE transcripts SET speaker_count=$c, words=$w, speaker_names='{}' WHERE id=$id",
+            ("$id", id), ("$c", count), ("$w", JsonSerializer.Serialize(words)));
     public void SetStatus(Guid id, TranscriptStatus status, string? error = null) =>
         Change("UPDATE transcripts SET status=$v, error=$e WHERE id=$id", ("$id", id), ("$v", status), ("$e", error));
     public void SetEditedText(Guid id, string text, IReadOnlyList<Word> words) =>
@@ -199,6 +204,7 @@ public sealed class LibraryStore
             DurationSeconds = r.GetDouble(r.GetOrdinal("duration")),
             Text = S("text"),
             Words = withWords ? JsonSerializer.Deserialize<List<Word>>(S("words"))! : [],
+            SpeakerCount = r.IsDBNull(r.GetOrdinal("speaker_count")) ? null : r.GetInt32(r.GetOrdinal("speaker_count")),
             SpeakerNames = JsonSerializer.Deserialize<Dictionary<string, string>>(S("speaker_names"))!,
             Notes = S("notes"),
             IsFavorite = r.GetInt32(r.GetOrdinal("favorite")) != 0,

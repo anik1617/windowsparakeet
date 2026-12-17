@@ -68,12 +68,13 @@ public sealed class MeetingRecorder(string meetingsFolder, SpeechScheduler speec
     }
 
     /// <summary>Stops and returns the meeting, ready to be transcribed.</summary>
-    public Transcript Stop(string? title, string notes)
+    public Transcript Stop(string? title, string notes, int? otherPeople = null)
     {
         var seconds = End();
         return new Transcript
         {
             Kind = TranscriptKind.Meeting, CreatedAt = StartedAt, SourcePath = _folder, DurationSeconds = seconds, Notes = notes,
+            SpeakerCount = otherPeople,
             Title = string.IsNullOrWhiteSpace(title) ? $"Meeting, {StartedAt:d MMM HH:mm}" : title.Trim(),
         };
     }

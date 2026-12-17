@@ -26,6 +26,7 @@ public partial class MeetingWindow : Window
         _services = services;
         _live = services.Meetings.Live!;
         InitializeComponent();
+        Ui.OfferPeople(People);
         MeetingTitle.Text = $"Meeting, {services.Meetings.StartedAt:d MMM HH:mm}";
         MicPanel.Visibility = services.Settings.Current.RecordMicrophone ? Visibility.Visible : Visibility.Collapsed;
         SystemPanel.Visibility = services.Settings.Current.RecordSystemAudio ? Visibility.Visible : Visibility.Collapsed;
@@ -82,7 +83,7 @@ public partial class MeetingWindow : Window
     {
         if (_finished) return;
         _finished = true;
-        _services.Transcription.Add(_services.Meetings.Stop(MeetingTitle.Text, Notes.Text));
+        _services.Transcription.Add(_services.Meetings.Stop(MeetingTitle.Text, Notes.Text, Ui.People(People)));
         App.Current.ShowNotice("Meeting saved. The transcript is on its way.");
         Close();
     }

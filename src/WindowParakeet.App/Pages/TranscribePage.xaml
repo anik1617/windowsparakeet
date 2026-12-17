@@ -48,6 +48,11 @@
                 </Border>
             </Grid>
 
+            <DockPanel Margin="2,0,0,16">
+                <ComboBox x:Name="People" DockPanel.Dock="Right" Width="130" AutomationProperties.Name="How many people are speaking"/>
+                <TextBlock VerticalAlignment="Center" Text="How many people are speaking in these files and links?"/>
+            </DockPanel>
+
             <Border Style="{StaticResource Card}">
                 <DockPanel>
                     <Button x:Name="MeetingButton" DockPanel.Dock="Right" VerticalAlignment="Center" Click="OnMeeting"/>

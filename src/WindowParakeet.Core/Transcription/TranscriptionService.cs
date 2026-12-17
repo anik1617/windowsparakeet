@@ -16,7 +16,8 @@ public interface IDiarizer
 {
     /// <summary>False until the speaker models have been downloaded.</summary>
     bool IsAvailable { get; }
-    IReadOnlyList<SpeakerTurn> Diarize(float[] samples, CancellationToken ct);
+    /// <param name="speakers">The number of people, or null to work it out.</param>
+    IReadOnlyList<SpeakerTurn> Diarize(float[] samples, int? speakers, CancellationToken ct);
 }
 
 public interface IMeetingAudio
@@ -58,12 +59,14 @@ public sealed class TranscriptionService : IDisposable
         _worker = Task.Run(RunAsync);
     }
 
-    public Transcript AddFile(string path) => Add(new Transcript
+    public Transcript AddFile(string path, int? speakers = null) => Add(new Transcript
     {
         Kind = TranscriptKind.File, SourcePath = Path.GetFullPath(path), Title = Path.GetFileNameWithoutExtension(path),
+        SpeakerCount = speakers,
     });
 
-    public Transcript AddUrl(string url) => Add(new Transcript { Kind = TranscriptKind.Url, SourceUrl = url, Title = url });
+    public Transcript AddUrl(string url, int? speakers = null) =>
+        Add(new Transcript { Kind = TranscriptKind.Url, SourceUrl = url, Title = url, SpeakerCount = speakers });
 
     public Transcript Add(Transcript transcript)
     {
@@ -156,7 +159,7 @@ public sealed class TranscriptionService : IDisposable
         Report(t.Id, "Reading audio", null);
         var samples = await Task.Run(() => _decoder.Decode(t.PlayablePath!, ct), ct);
         var result = await RecognizeAsync(t.Id, "Transcribing", samples, 0, 1, ct);
-        var words = DetectSpeakers(t.Id, samples, result.Words, ct);
+        var words = DetectSpeakers(t, samples, result.Words, ct);
         return t with
         {
             Status = TranscriptStatus.Completed, Error = null, DurationSeconds = result.AudioSeconds,
@@ -174,7 +177,7 @@ public sealed class TranscriptionService : IDisposable
         var split = microphone.Length / (double)(microphone.Length + system.Length);
         var mine = await RecognizeAsync(t.Id, "Transcribing", microphone, 0, split, ct);
         var theirs = await RecognizeAsync(t.Id, "Transcribing", system, split, 1, ct);
-        var words = MeetingMerger.Merge(mine.Words, DetectSpeakers(t.Id, system, theirs.Words, ct));
+        var words = MeetingMerger.Merge(mine.Words, DetectSpeakers(t, system, theirs.Words, ct));
 
         Report(t.Id, "Saving audio", null);
         var playback = await Task.Run(() => _meetingAudio.CreatePlayback(folder), ct);
@@ -197,13 +200,42 @@ public sealed class TranscriptionService : IDisposable
             : _speech.TranscribeAsync(samples, SpeechLane.Background,
                 new Reporter(f => Report(id, stage, from + (to - from) * f)), ct);
 
-    private IReadOnlyList<Word> DetectSpeakers(Guid id, float[] samples, IReadOnlyList<Word> words, CancellationToken ct)
+    private IReadOnlyList<Word> DetectSpeakers(Transcript t, float[] samples, IReadOnlyList<Word> words, CancellationToken ct)
     {
-        if (!_settings.Current.DetectSpeakers || !_diarizer.IsAvailable || words.Count == 0) return words;
-        Report(id, "Finding speakers", null);
+        // Saying how many people there are asks for labels, even if detection is normally off.
+        if (words.Count == 0 || (t.SpeakerCount is null && !_settings.Current.DetectSpeakers)) return words;
+        if (t.SpeakerCount != 1 && !_diarizer.IsAvailable) return words;
+        Report(t.Id, "Finding speakers", null);
         // Speaker labels are a bonus. Losing them must not lose the transcript.
-        try { return SpeakerAssigner.Assign(words, _diarizer.Diarize(samples, ct)); }
+        try { return SpeakerAssigner.Assign(words, FindTurns(samples, t.SpeakerCount, ct)); }
         catch (Exception e) when (e is not OperationCanceledException) { return words; }
+    }
+
+    private IReadOnlyList<SpeakerTurn> FindTurns(float[] samples, int? speakers, CancellationToken ct) =>
+        speakers == 1 ? [new SpeakerTurn(0, double.MaxValue, 0)] : _diarizer.Diarize(samples, speakers, ct);
+
+    /// <summary>
+    /// Splits a finished transcript between speakers again, without transcribing it again, so corrections are kept.
+    /// In a meeting the user's own words stay theirs.
+    /// </summary>
+    public async Task RedetectSpeakersAsync(Guid id, int? speakers, CancellationToken ct)
+    {
+        if (speakers != 1 && !_diarizer.IsAvailable) throw new InvalidOperationException("Download \"Speaker labels\" in Settings first.");
+        var transcript = _library.Transcript(id) ?? throw new InvalidOperationException("This transcript has been deleted.");
+        var isMeeting = transcript.Kind == TranscriptKind.Meeting;
+        var path = isMeeting ? Path.Combine(transcript.SourcePath!, MeetingFiles.System) : transcript.PlayablePath;
+
+        IReadOnlyList<SpeakerTurn> turns = [];
+        if (speakers == 1) turns = FindTurns([], 1, ct);
+        else if (File.Exists(path)) turns = await Task.Run(() => FindTurns(_decoder.Decode(path, ct), speakers, ct), ct);
+        else if (!isMeeting) throw new FileNotFoundException("The audio has been moved or deleted, so the speakers cannot be checked again.");
+        if (turns.Count == 0) throw new InvalidOperationException(isMeeting ? "Nobody else was heard in this recording." : "No speech was found.");
+
+        // Read again, because the user may have corrected words while this was running.
+        if (_library.Transcript(id) is not { } latest) return;
+        bool IsOther(Word w) => !isMeeting || w.Speaker != MeetingMerger.Me;
+        var relabelled = new Queue<Word>(SpeakerAssigner.Assign(latest.Words.Where(IsOther).ToList(), turns));
+        _library.SetSpeakers(id, speakers, latest.Words.Select(w => IsOther(w) ? relabelled.Dequeue() : w).ToList());
     }
 
     private static List<Word> Correct(IReadOnlyList<Word> words, CustomWordReplacer replacer) =>

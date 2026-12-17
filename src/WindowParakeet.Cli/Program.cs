@@ -30,6 +30,7 @@ internal static class Cli
         windowparakeet-cli transcribe <file, folder or link>...   Transcribe audio, video or a web link
             --format txt|md|srt|vtt|json   Output format (default txt)
             --output-dir <folder>          Write one file per input instead of printing
+            --speakers <1-20>              How many people are speaking, if you know
             --no-history                   Do not add it to the library
         windowparakeet-cli list [--search <text>] [--meetings]    List transcripts in the library
         windowparakeet-cli show <id> [--format ...]               Print one transcript. The start of an id is enough
@@ -68,7 +69,7 @@ internal static class Cli
 
     private sealed class Options
     {
-        private static readonly string[] WithValue = ["--format", "--output-dir", "--search"];
+        private static readonly string[] WithValue = ["--format", "--output-dir", "--search", "--speakers"];
         private static readonly string[] Switches = ["--json", "--no-history", "--meetings"];
         private readonly Dictionary<string, string> _values = [];
 
@@ -90,6 +91,8 @@ internal static class Cli
 
         public bool Has(string name) => _values.ContainsKey(name);
         public string? Get(string name) => _values.GetValueOrDefault(name);
+        public int? Speakers => Get("--speakers") is not { } text ? null
+            : int.TryParse(text, out var count) && count is >= 1 and <= 20 ? count : throw new UsageException("--speakers needs a number from 1 to 20.");
         public string Format => Get("--format") is not { } f ? "txt"
             : f is "txt" or "md" or "srt" or "vtt" or "json" ? f : throw new UsageException($"Unknown format \"{f}\".");
     }
@@ -105,7 +108,7 @@ internal static class Cli
     private static async Task<int> TranscribeAsync(Options options, CancellationToken ct)
     {
         if (options.Items.Count == 0) throw new UsageException("Name a file, folder or link to transcribe.");
-        var format = options.Format;
+        var (format, speakers) = (options.Format, options.Speakers);
         var inputs = options.Items.SelectMany(i => Directory.Exists(i) ? Directory.EnumerateFiles(i).Where(MediaFiles.IsSupported).Order() : (IEnumerable<string>)[i]).ToList();
 
         var settings = new SettingsStore(AppPaths.Settings);
@@ -128,7 +131,7 @@ internal static class Cli
             foreach (var input in inputs)
             {
                 if (!MediaDownloader.IsLink(input) && !File.Exists(input)) { Console.Error.WriteLine($"{input}: file not found"); failed++; continue; }
-                var result = await RunOneAsync(service, input, ct);
+                var result = await RunOneAsync(service, input, speakers, ct);
                 if (result.Status == TranscriptStatus.Failed) { Console.Error.WriteLine($"{input}: {result.Error}"); failed++; continue; }
 
                 if (options.Get("--output-dir") is { } folder)
@@ -154,7 +157,7 @@ internal static class Cli
         }
     }
 
-    private static async Task<Transcript> RunOneAsync(TranscriptionService service, string input, CancellationToken ct)
+    private static async Task<Transcript> RunOneAsync(TranscriptionService service, string input, int? speakers, CancellationToken ct)
     {
         var done = new TaskCompletionSource<Transcript>(TaskCreationOptions.RunContinuationsAsynchronously);
         var last = "";
@@ -170,7 +173,7 @@ internal static class Cli
         service.Finished += OnFinished;
         try
         {
-            var job = MediaDownloader.IsLink(input) ? service.AddUrl(input) : service.AddFile(input);
+            var job = MediaDownloader.IsLink(input) ? service.AddUrl(input, speakers) : service.AddFile(input, speakers);
             await using var cancel = ct.Register(() => service.Cancel(job.Id));
             var result = await done.Task;
             ct.ThrowIfCancellationRequested();

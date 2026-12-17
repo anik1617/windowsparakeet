@@ -125,6 +125,23 @@ public sealed class StoreTests : IDisposable
     }
 
     [Fact]
+    public void LibrariesFromTheFirstVersionAreUpgradedWithoutLosingAnything()
+    {
+        var t = new Transcript { Title = "old", Text = "hello" };
+        Store().AddTranscript(t);
+        using (var db = new SqliteConnection($"Data Source={Path.Combine(_dir, "test.db")}"))
+        {
+            db.Open();
+            using var downgrade = db.CreateCommand();
+            downgrade.CommandText = "ALTER TABLE transcripts DROP COLUMN speaker_count; PRAGMA user_version=1;";
+            downgrade.ExecuteNonQuery();
+        }
+        var upgraded = Store();
+        Assert.Equal(("old", "hello", null), (upgraded.Transcript(t.Id)!.Title, upgraded.Transcript(t.Id)!.Text, upgraded.Transcript(t.Id)!.SpeakerCount));
+        Assert.Equal(6, upgraded.Prompts(PromptCategory.Result).Count); // built-in prompts are not added twice
+    }
+
+    [Fact]
     public void VocabularyRoundTrips()
     {
         var store = Store();

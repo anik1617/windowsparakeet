@@ -29,10 +29,15 @@ public partial class TranscribePage : UserControl
         (_services, _open) = (services, open);
         _model = ModelCatalog.Get(services.Settings.Current.SpeechModel);
         InitializeComponent();
+        Ui.OfferPeople(People);
 
         var s = services.Settings.Current;
-        DictationHint.Text = $"Hold {KeyGesture.Display(s.HoldToTalkKey)} while you speak, and the text appears where your cursor is. " +
-            $"Double-tap it, or press {KeyGesture.Display(s.HandsFreeKey)}, to talk hands-free. Press Esc to cancel.";
+        var handsFree = s.HandsFreeKey.Length > 0 ? $", or press {KeyGesture.Display(s.HandsFreeKey)}," : "";
+        DictationHint.Text = s.HoldToTalkKey.Length > 0
+            ? $"Hold {KeyGesture.Display(s.HoldToTalkKey)} while you speak, and the text appears where your cursor is. " +
+              $"Double-tap it{handsFree} to talk hands-free. Press Esc to cancel."
+            : s.HandsFreeKey.Length > 0 ? $"Press {KeyGesture.Display(s.HandsFreeKey)} to start talking, and again to finish. Press Esc to cancel."
+            : "Choose a dictation shortcut in Settings.";
         ShowSetup();
         this.RefreshOnChange(services, Refresh);
         Loaded += (_, _) =>
@@ -123,7 +128,7 @@ public partial class TranscribePage : UserControl
         if (!_services.SpeechModelInstalled) { App.Current.ShowNotice("Download the speech model first."); return; }
         var files = paths.SelectMany(p => Directory.Exists(p) ? Directory.EnumerateFiles(p).Order() : (IEnumerable<string>)[p]).ToList();
         var supported = files.Where(MediaFiles.IsSupported).ToList();
-        foreach (var file in supported) _services.Transcription.AddFile(file);
+        foreach (var file in supported) _services.Transcription.AddFile(file, Ui.People(People));
         if (supported.Count < files.Count)
             App.Current.ShowNotice(supported.Count == 0 ? "Those are not audio or video files." : $"Skipped {files.Count - supported.Count} files that are not audio or video.");
     }
@@ -154,7 +159,7 @@ public partial class TranscribePage : UserControl
     private void OnLink(object sender, RoutedEventArgs e)
     {
         if (!_services.SpeechModelInstalled) { App.Current.ShowNotice("Download the speech model first."); return; }
-        _services.Transcription.AddUrl(Link.Text.Trim());
+        _services.Transcription.AddUrl(Link.Text.Trim(), Ui.People(People));
         Link.Clear();
     }
 

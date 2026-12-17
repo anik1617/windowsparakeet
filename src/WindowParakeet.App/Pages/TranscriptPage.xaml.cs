@@ -48,7 +48,7 @@ public partial class TranscriptPage : UserControl
     private readonly MediaPlayer _player = new();
     private Transcript _transcript;
     private List<Paragraph> _paragraphs = [];
-    private bool _playing, _moving;
+    private bool _playing, _moving, _findingSpeakers;
 
     public TranscriptPage(AppServices services, Guid id, Action back)
     {
@@ -71,7 +71,7 @@ public partial class TranscriptPage : UserControl
     private void Refresh()
     {
         if (_services.Library.Transcript(_id) is not { } latest) { _back(); return; }
-        var textChanged = latest.Text != _transcript.Text || latest.Status != _transcript.Status || latest.Words.Count != _transcript.Words.Count
+        var textChanged = latest.Text != _transcript.Text || latest.Status != _transcript.Status || !latest.Words.SequenceEqual(_transcript.Words)
             || !latest.SpeakerNames.OrderBy(p => p.Key).SequenceEqual(_transcript.SpeakerNames.OrderBy(p => p.Key));
         _transcript = latest;
         if (textChanged) ShowTranscript();
@@ -82,6 +82,7 @@ public partial class TranscriptPage : UserControl
 
     private void ShowHeader()
     {
+        ShowPeopleMenu();
         if (!TitleBox.IsKeyboardFocused) TitleBox.Text = _transcript.Title;
         Details.Text = Exporter.Describe(_transcript);
         Favorite.Content = _transcript.IsFavorite ? "" : "";
@@ -236,6 +237,36 @@ public partial class TranscriptPage : UserControl
         var names = new Dictionary<string, string>(_transcript.SpeakerNames);
         if (name.Trim().Length == 0) names.Remove(id); else names[id] = name.Trim();
         _services.Library.SetSpeakerNames(_id, names);
+    }
+
+    private void ShowPeopleMenu()
+    {
+        PeopleMenu.Header = _transcript.Kind == TranscriptKind.Meeting ? "How many other people" : "How many people";
+        PeopleMenu.IsEnabled = _transcript.Status == TranscriptStatus.Completed && _transcript.Words.Count > 0 && !_findingSpeakers;
+        PeopleMenu.Items.Clear();
+        foreach (var count in Enumerable.Range(0, 11).Select(n => n == 0 ? (int?)null : n))
+        {
+            var item = new MenuItem { Header = count?.ToString(CultureInfo.CurrentCulture) ?? "Automatic", IsChecked = _transcript.SpeakerCount == count };
+            item.Click += (_, _) => FindSpeakers(count);
+            PeopleMenu.Items.Add(item);
+        }
+    }
+
+    private async void FindSpeakers(int? count)
+    {
+        if (_transcript.SpeakerNames.Count > 0 && !Ui.Confirm("Splitting the speakers again clears the names you gave them.", "continue")) return;
+        _findingSpeakers = true;
+        ShowPeopleMenu();
+        App.Current.ShowNotice("Finding the speakers again...");
+        try
+        {
+            await _services.Transcription.RedetectSpeakersAsync(_id, count, _closed.Token);
+            App.Current.ShowNotice("Speakers updated.");
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception error) { App.Current.ShowNotice(error.Message); }
+        _findingSpeakers = false;
+        ShowPeopleMenu();
     }
 
     private void OnReplace(object sender, RoutedEventArgs e)
