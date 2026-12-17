@@ -23,7 +23,7 @@
 
   <!-- The interface is a React project. It is built with npm, only when one of its files has changed. -->
   <ItemGroup>
-    <UiSource Include="$(UiFolder)src\**;$(UiFolder)index.html;$(UiFolder)package-lock.json;$(UiFolder)vite.config.ts;$(UiFolder)tsconfig.json" />
+    <UiSource Include="$(UiFolder)src\**;$(UiFolder)public\**;$(UiFolder)index.html;$(UiFolder)package-lock.json;$(UiFolder)vite.config.ts;$(UiFolder)tsconfig.json" />
   </ItemGroup>
   <Target Name="InstallUi" Inputs="$(UiFolder)package-lock.json" Outputs="$(UiFolder)node_modules\.package-lock.json">
     <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(UiFolder)" />
