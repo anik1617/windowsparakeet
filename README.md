@@ -6,7 +6,7 @@
 
 **Hold a key, talk, and your words appear where you are typing.**
 
-Free voice typing, transcription and meeting notes for Windows. Your audio never leaves your PC.
+Free voice typing, transcription and meeting notes for Windows, based on MacParakeet. Your audio never leaves your PC.
 
 <a href="https://github.com/anik1617/windowsparakeet/releases/latest/download/WindowParakeet-Setup.exe"><img src="docs/media/download.svg" width="260" alt="Download for Windows"></a>
 
