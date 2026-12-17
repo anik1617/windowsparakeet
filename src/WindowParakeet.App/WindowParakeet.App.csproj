@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net9.0-windows</TargetFramework>
@@ -8,8 +8,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <!-- WPF0001: the Windows 11 theme is still marked experimental. -->
-    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <UiFolder>$(MSBuildProjectDirectory)\..\WindowParakeet.Ui\</UiFolder>
   </PropertyGroup>
   <ItemGroup>
     <!-- Windows Forms is only used for the tray icon. Its names clash with WPF's. -->
@@ -18,6 +17,25 @@
     <Using Include="System.IO" />
     <Resource Include="Assets\*.ico" />
     <EmbeddedResource Include="Assets\*.wav" LogicalName="%(Filename)%(Extension)" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
     <ProjectReference Include="..\WindowParakeet.Platform\WindowParakeet.Platform.csproj" />
   </ItemGroup>
+
+  <!-- The interface is a React project. It is built with npm, only when one of its files has changed. -->
+  <ItemGroup>
+    <UiSource Include="$(UiFolder)src\**;$(UiFolder)index.html;$(UiFolder)package-lock.json;$(UiFolder)vite.config.ts;$(UiFolder)tsconfig.json" />
+  </ItemGroup>
+  <Target Name="InstallUi" Inputs="$(UiFolder)package-lock.json" Outputs="$(UiFolder)node_modules\.package-lock.json">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(UiFolder)" />
+    <Touch Files="$(UiFolder)node_modules\.package-lock.json" />
+  </Target>
+  <Target Name="BuildUi" DependsOnTargets="InstallUi" Inputs="@(UiSource)" Outputs="$(UiFolder)dist\index.html">
+    <Exec Command="npm run build" WorkingDirectory="$(UiFolder)" />
+  </Target>
+  <Target Name="AddUi" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildUi">
+    <ItemGroup>
+      <UiBuilt Include="$(UiFolder)dist\**" />
+      <Content Include="@(UiBuilt)" Link="ui\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>

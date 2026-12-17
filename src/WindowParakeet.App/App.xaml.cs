@@ -1,7 +1,8 @@
-﻿using System.Media;
+using System.Media;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using WindowParakeet.App.Web;
 using WindowParakeet.Core;
 using WindowParakeet.Core.Data;
 using WindowParakeet.Core.Dictation;
@@ -13,7 +14,7 @@ namespace WindowParakeet.App;
 
 public partial class App : Application
 {
-    private const string HandsFree = "handsfree", Meeting = "meeting", TransformPrefix = "transform:";
+    private const string HandsFree = "handsfree", MeetingKey = "meeting", TransformPrefix = "transform:";
     // One copy per library, so a test copy with its own WINDOWPARAKEET_HOME can run beside the real one.
     private static readonly string InstanceName = @"Local\WindowParakeet." +
         Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(AppPaths.Home.ToUpperInvariant())))[..16];
@@ -22,12 +23,13 @@ public partial class App : Application
     private EventWaitHandle? _showSignal;
     private Forms.NotifyIcon? _tray;
     private OverlayWindow _overlay = null!;
-    private MeetingWindow? _meeting;
+    private Api _api = null!;
     private SoundPlayer _startSound = null!, _stopSound = null!;
     private bool _transforming;
 
     public static new App Current => (App)Application.Current;
     public AppServices Services { get; private set; } = null!;
+    internal MeetingWindow? Meeting { get; private set; }
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -43,6 +45,7 @@ public partial class App : Application
         ThreadPool.RegisterWaitForSingleObject(_showSignal, (_, _) => Dispatcher.BeginInvoke(ShowMain), null, -1, false);
 
         Services = new AppServices();
+        _api = new Api(this);
         _overlay = new OverlayWindow();
         MainWindow = null; // WPF had just made the overlay the main window, because it came first
         _startSound = LoadSound("start.wav");
@@ -88,7 +91,7 @@ public partial class App : Application
             if (id == HandsFree) ToggleHandsFree();
             else Dispatcher.BeginInvoke(() =>
             {
-                if (id == Meeting) ToggleMeeting();
+                if (id == MeetingKey) ToggleMeeting();
                 else if (id.StartsWith(TransformPrefix, StringComparison.Ordinal)) _ = TransformAsync(Guid.Parse(id[TransformPrefix.Length..]));
             });
         };
@@ -162,13 +165,13 @@ public partial class App : Application
 
     public void ToggleMeeting()
     {
-        if (Services.Meetings.IsRecording) { _meeting?.StopAndSave(); return; }
+        if (Services.Meetings.IsRecording) { Meeting?.StopAndSave(); return; }
         if (!Services.SpeechModelInstalled) { ShowMain(); return; }
         try { Services.Meetings.Start(); }
         catch (Exception e) { ShowNotice($"The meeting could not start: {e.Message}"); return; }
-        _meeting = new MeetingWindow(Services);
-        _meeting.Closed += (_, _) => _meeting = null;
-        _meeting.Show();
+        Meeting = new MeetingWindow(Services, _api);
+        Meeting.Closed += (_, _) => Meeting = null;
+        Meeting.Show();
     }
 
     private void OnTranscribed(Transcript transcript)
@@ -193,10 +196,18 @@ public partial class App : Application
 
     public void ShowMain()
     {
-        if (MainWindow is not WindowParakeet.App.MainWindow) MainWindow = new MainWindow(Services);
+        if (MainWindow is not WindowParakeet.App.MainWindow) MainWindow = new MainWindow(_api);
         MainWindow.Show();
         if (MainWindow.WindowState == WindowState.Minimized) MainWindow.WindowState = WindowState.Normal;
         MainWindow.Activate();
+    }
+
+    /// <summary>Says once that closing the window does not quit the app.</summary>
+    public void NoteStillRunning()
+    {
+        if (Services.Settings.Current.OnboardingDone) return;
+        Services.Settings.Update(s => s with { OnboardingDone = true });
+        ShowNotice("WindowParakeet is still running in the tray, next to the clock.");
     }
 
     public void ShowNotice(string message) => Dispatcher.BeginInvoke(() => _overlay.ShowNotice(message));
@@ -207,7 +218,7 @@ public partial class App : Application
     public void ApplyShortcuts()
     {
         var s = Services.Settings.Current;
-        var wanted = new List<(string Id, string Name, string? Keys)> { (HandsFree, "Hands-free dictation", s.HandsFreeKey), (Meeting, "Record meeting", s.MeetingKey) };
+        var wanted = new List<(string Id, string Name, string? Keys)> { (HandsFree, "Hands-free dictation", s.HandsFreeKey), (MeetingKey, "Record meeting", s.MeetingKey) };
         wanted.AddRange(Services.Library.Prompts(PromptCategory.Transform).Select(p => (TransformPrefix + p.Id, p.Name, p.Shortcut)));
 
         var hold = KeyGesture.Parse(s.HoldToTalkKey);
@@ -253,9 +264,10 @@ public partial class App : Application
     {
         if (Services.Meetings.IsRecording && MessageBox.Show("A meeting is still recording. Stop it, save it and quit?",
                 "WindowParakeet", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
-        _meeting?.StopAndSave();
+        Meeting?.StopAndSave();
         _tray!.Visible = false;
         foreach (Window window in Windows) window.Hide();
+        _api.Dispose();
         await Services.DisposeAsync();
         Shutdown();
     }
@@ -263,7 +275,7 @@ public partial class App : Application
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
     {
         // Windows is shutting down: save the meeting now and transcribe it next time.
-        _meeting?.StopAndSave();
+        Meeting?.StopAndSave();
         base.OnSessionEnding(e);
     }
 

@@ -19,3 +19,7 @@ TestResults/
 
 # Build output
 /dist/
+
+# Interface
+node_modules/
+/src/WindowParakeet.Ui/dist/

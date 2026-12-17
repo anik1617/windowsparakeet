@@ -20,6 +20,26 @@ WindowParakeet is licensed under the [GPL-3.0](LICENSE). It builds on the work b
 | [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore) and other .NET libraries | MIT |
 | [SQLitePCLRaw](https://github.com/ericsink/SQLitePCL.raw) | Apache-2.0 |
 | [SQLite](https://sqlite.org/copyright.html) | Public domain |
+| [WebView2 SDK](https://developer.microsoft.com/microsoft-edge/webview2/) | BSD-3-Clause |
+| [React](https://react.dev), [Motion](https://motion.dev), [Radix](https://www.radix-ui.com), [Lucide](https://lucide.dev), [Paper Shaders](https://github.com/paper-design/shaders) and the packages they use | MIT, ISC, 0BSD and Apache-2.0. The full texts are in `ui\licenses.md` beside the app. |
+| [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) font | OFL-1.1. The full text is in `ui\font-license.txt`. |
+
+## Interface parts copied into this repository
+
+Each file names its source. They were changed to fit the app.
+
+| Work | Files in `src/WindowParakeet.Ui/src/components` |
+|---|---|
+| [Cult UI](https://www.cult-ui.com), Copyright (c) 2023 Jordan-Gilliam | `cult` |
+| [shadcn/ui](https://ui.shadcn.com), Copyright (c) 2023 shadcn | `ui` |
+
+Both use the MIT License:
+
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## Downloaded when you ask for them
 

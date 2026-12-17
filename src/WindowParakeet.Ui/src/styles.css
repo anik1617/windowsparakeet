@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+
+/* Colours of a wild parakeet: pine shade, leaf body, gold head. Coral only ever means "recording" or "delete". */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-shade: #0b1512;
+  --color-pine: #0f1b18;
+  --color-panel: #14211d;
+  --color-raised: #1c2d27;
+  --color-lift: #26392f;
+  --color-line: #2c413a;
+  --color-text: #ede9da;
+  --color-soft: #9db0a6;
+  --color-gold: #f2c744;
+  --color-ink: #1c1604;
+  --color-leaf: #7fae3f;
+  --color-coral: #ee7453;
+
+  --font-sans: "Atkinson Hyperlegible Next Variable", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --radius-control: 9px;
+  --radius-panel: 16px;
+
+  --animate-appear: appear 260ms ease-out both;
+  @keyframes appear {
+    from { opacity: 0; filter: blur(3px); }
+  }
+  --animate-blink: blink 1.6s ease-in-out infinite;
+  @keyframes blink {
+    50% { opacity: 0.35; }
+  }
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  html { color-scheme: dark; }
+  body {
+    background: var(--color-pine);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    overflow: hidden;
+    cursor: default;
+    user-select: none;
+  }
+  button { cursor: default; }
+  h1, h2, h3 { text-wrap: balance; }
+  ::selection { background: color-mix(in oklab, var(--color-gold) 35%, transparent); }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  ::-webkit-scrollbar { width: 12px; }
+  ::-webkit-scrollbar-thumb { background: var(--color-line); border: 4px solid transparent; background-clip: padding-box; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background-color: #436156; }
+}
+
+/* A fine printed grain, so large dark areas look like paper instead of glass. */
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The dither pattern used for progress and quiet parts of a picture. */
+@utility dots {
+  background-image: conic-gradient(currentColor 25%, transparent 0 50%, currentColor 0 75%, transparent 0);
+  background-size: 4px 4px;
+}
+
+@utility readable {
+  user-select: text;
+  cursor: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}

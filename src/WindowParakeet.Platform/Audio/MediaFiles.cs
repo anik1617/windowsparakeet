@@ -40,6 +40,15 @@ public sealed class MediaFiles : IAudioDecoder, IMeetingAudio
         }
     }
 
+    /// <summary>Makes a plain copy that any player understands.</summary>
+    public void ConvertToWav(string path, string output, CancellationToken ct)
+    {
+        var samples = Decode(path, ct);
+        var partial = output + ".part";
+        using (var writer = new WaveFileWriter(partial, new WaveFormat(16000, 16, 1))) writer.WriteSamples(samples, 0, samples.Length);
+        File.Move(partial, output, true);
+    }
+
     public string? CreatePlayback(string folder)
     {
         var output = Path.Combine(folder, MeetingFiles.Playback);
