@@ -17,7 +17,7 @@
     <Using Include="System.IO" />
     <Resource Include="Assets\*.ico" />
     <EmbeddedResource Include="Assets\*.wav" LogicalName="%(Filename)%(Extension)" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
     <ProjectReference Include="..\WindowParakeet.Platform\WindowParakeet.Platform.csproj" />
   </ItemGroup>
 
