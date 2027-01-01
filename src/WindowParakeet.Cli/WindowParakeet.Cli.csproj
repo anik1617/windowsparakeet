@@ -6,7 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- The app gets this from .NET. This tool does not, and PDFsharp asks for 8.0.1, which has known security problems. -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <ProjectReference Include="..\WindowParakeet.Platform\WindowParakeet.Platform.csproj" />
   </ItemGroup>
 </Project>
